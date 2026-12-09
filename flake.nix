@@ -27,6 +27,7 @@
           };
 
           useDune = true;
+          mlPlugin = true;
 
           buildInputs = with rocqPackages; [
             equations
@@ -48,6 +49,8 @@
           pkgs.rocqPackages_9_1.vsrocq-language-server
           packages.${system}.rocq-sulfur
         ];
+        ROCQPATH = "${packages.${system}.rocq-sulfur}/lib/coq/9.3/user-contrib";
+        OCAMLPATH = "${packages.${system}.rocq-sulfur}/lib/ocaml/5.5.2/site-lib/";
         shellHook = ''
           rocq --version
         '';
