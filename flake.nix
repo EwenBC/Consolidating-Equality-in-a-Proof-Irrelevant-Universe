@@ -1,0 +1,57 @@
+{
+  description = "Environment for Consolidating Equality in a Proof Irrelevant Universe";
+
+  inputs = {
+    nixpkgs.url = "nixpkgs/nixos-26.11";
+  };
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      lib = nixpkgs.lib;
+      system = "x86_64-linux";
+      pkgs = import nixpkgs { inherit system; };
+
+      rocqPackages = pkgs.rocqPackages_9_3;
+    in
+    rec {
+      packages.${system} = {
+        rocq-sulfur = rocqPackages.mkRocqDerivation rec {
+          pname = "sulfur";
+          version = "0.1";
+          src = pkgs.fetchFromGitHub {
+            owner = "TheoWinterhalter";
+            repo = "rocq-sulfur";
+            tag = "v${version}";
+            hash = "sha256-jrRTgxY9MZG6c8AHmpbfdPqdrfleorUsiS8HaP6mnrg=";
+          };
+
+          useDune = true;
+
+          buildInputs = with rocqPackages; [
+            equations
+            stdlib
+          ];
+        };
+      };
+
+      devShells.${system}.default = pkgs.mkShell {
+        packages = [
+          (rocqPackages.rocq-core.withPackages (
+            ps: with ps; [
+              stdlib
+              equations
+              rocq-elpi
+              coq
+            ]
+          ))
+          pkgs.rocqPackages_9_1.vsrocq-language-server
+          packages.${system}.rocq-sulfur
+        ];
+        shellHook = ''
+          rocq --version
+        '';
+      };
+    };
+
+}
