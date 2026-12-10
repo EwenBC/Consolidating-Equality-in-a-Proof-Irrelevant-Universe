@@ -1,5 +1,5 @@
 From MetaMLTT Require Import Prelude.
-From Utils Require Export Generalities.
+From SulfurUtils Require Export Generalities.
 From Sulfur Require Export All.
 From Corelib Require Import CMorphisms.
 
@@ -10,33 +10,30 @@ Variant sort : Set :=
 
 Derive NoConfusion EqDec for sort.
 
-Sulfur Syntax
-{{
-  tm(tRel) : Type
+Sulfur Syntax tm(tRel) :=
+  |tU : sort -> tm
 
-  tU : {{sort}} -> tm
+  |tPi : sort -> tm -> (tm -> tm) -> tm
+  |tLam : (tm -> tm) -> tm
+  |tApp : sort -> tm -> (tm -> tm) -> tm -> tm -> tm
 
-  tPi : {{sort}} -> tm -> (bind tm in tm) -> tm
-  tLam : (bind tm in tm) -> tm
-  tApp : {{sort}} -> tm -> (bind tm in tm) -> tm -> tm -> tm
+  |tEmpty : tm
+  |tEmptyElim : sort -> (tm -> tm) -> tm -> tm
 
-  tEmpty : tm
-  tEmptyElim : {{sort}} -> (bind tm in tm) -> tm -> tm
+  |tNat : tm
+  |tZero : tm
+  |tSucc : tm -> tm
+  |tNatElim : sort -> (tm -> tm) -> tm -> (tm -> tm -> tm) -> tm -> tm
 
-  tNat : tm
-  tZero : tm
-  tSucc : tm -> tm
-  tNatElim : {{sort}} -> (bind tm in tm) -> tm -> (bind tm tm in tm) -> tm -> tm
+  |tConvert : sort -> tm -> tm -> tm -> tm
 
-  tConvert : {{sort}} -> tm -> tm -> tm -> tm
+  |tIdType : sort -> tm -> tm -> tm
+  |tIdTypeRefl : sort -> tm -> tm
+  |tCast : sort -> tm -> tm -> tm -> tm -> tm
 
-  tIdType : {{sort}} -> tm -> tm -> tm
-  tIdTypeRefl : {{sort}} -> tm -> tm
-  tCast : {{sort}} -> tm -> tm -> tm -> tm -> tm
-
-  tId : {{sort}} -> tm -> tm -> tm -> tm
-  tIdRefl : {{sort}} -> tm -> tm -> tm
-  tTransp : {{sort}} -> tm -> tm -> {{sort}} -> (bind tm in tm) -> tm -> tm -> tm -> tm
+  |tId : sort -> tm -> tm -> tm -> tm
+  |tIdRefl : sort -> tm -> tm -> tm
+  |tTransp : sort -> tm -> tm -> sort -> (tm -> tm) -> tm -> tm -> tm -> tm
 
   (* Additional normal forms
     These two constructors are not valid terms and are
@@ -46,10 +43,10 @@ Sulfur Syntax
     with Pz and Ps the normal forms of P[0] and P[S (tRel 0)]
     [transpNf s A x sP P Px h y Px p] is the normal form of a neutral transport with
     Px and Py the normal forms of P[x] and P[y] *)
-  dummyNf : tm -> tm
-  natElimNf : {{sort}} -> (bind tm in tm) -> tm -> (bind tm tm in tm) -> tm -> (bind tm tm in tm) -> tm -> tm
-  transpNf : {{sort}} -> tm -> tm -> {{sort}} -> (bind tm in tm) -> tm -> tm -> tm -> tm -> tm -> tm
-}}.
+  |dummyNf : tm -> tm
+  |natElimNf : sort -> (tm -> tm) -> tm -> (tm -> tm -> tm) -> tm -> (tm -> tm -> tm) -> tm -> tm
+  |transpNf : sort -> tm -> tm -> sort -> (tm -> tm) -> tm -> tm -> tm -> tm -> tm -> tm
+.
 
 (* FIXME (should be automatic) *)
 Ltac2 Set sunfold_list as old := fun () => List.append (constants up_ren, up_subst) (old ()).

@@ -18,12 +18,12 @@
       packages.${system} = {
         rocq-sulfur = rocqPackages.mkRocqDerivation rec {
           pname = "sulfur";
-          version = "0.1";
+          version = "0.6";
           src = pkgs.fetchFromGitHub {
             owner = "TheoWinterhalter";
             repo = "rocq-sulfur";
             tag = "v${version}";
-            hash = "sha256-jrRTgxY9MZG6c8AHmpbfdPqdrfleorUsiS8HaP6mnrg=";
+            hash = "sha256-XrdvScn8Wc9F7/D16aQFvbOXdEMK0qbUVBeIKmNnhFI=";
           };
 
           useDune = true;
