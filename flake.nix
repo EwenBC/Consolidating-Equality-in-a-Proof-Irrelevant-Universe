@@ -2,7 +2,7 @@
   description = "Environment for Consolidating Equality in a Proof Irrelevant Universe";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.11";
+    nixpkgs.url = "nixpkgs/nixpkgs-26.11";
   };
 
   outputs =
@@ -15,6 +15,7 @@
       rocqPackages = pkgs.rocqPackages_9_3;
     in
     rec {
+
       packages.${system} = {
         rocq-sulfur = rocqPackages.mkRocqDerivation rec {
           pname = "sulfur";
@@ -43,18 +44,18 @@
               stdlib
               equations
               rocq-elpi
+              vsrocq-language-server
               coq
             ]
           ))
-          pkgs.rocqPackages_9_1.vsrocq-language-server
           packages.${system}.rocq-sulfur
         ];
         ROCQPATH = "${packages.${system}.rocq-sulfur}/lib/coq/9.3/user-contrib";
         OCAMLPATH = "${packages.${system}.rocq-sulfur}/lib/ocaml/5.5.2/site-lib/";
         shellHook = ''
-          rocq --version
+            rocq --version
         '';
       };
     };
 
-}
+  }
