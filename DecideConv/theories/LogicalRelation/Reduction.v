@@ -7,7 +7,7 @@ Import Props.Introductions.
 (* Conclusion for l := Small is needed for LR_RredstableL *)
 Theorem LRredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ A' ↝* A)
-  `(if l then decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) else decl (Γ ⊢ A' ≡ A # s))
+  `(if l is Small then decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) else decl (Γ ⊢ A' ≡ A # s))
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A' ≡ B # s),
     forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A' ≡ B # s ⫽ rA'B
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -21,7 +21,7 @@ Qed.
 
 Theorem LRredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ B' ↝* B)
-  `(if l then decl (Γ ⊢ B' ≡ B ⦂ tU s # sType) else decl (Γ ⊢ B' ≡ B # s))
+  `(if l is Small then decl (Γ ⊢ B' ≡ B ⦂ tU s # sType) else decl (Γ ⊢ B' ≡ B # s))
   : ∑ (rAB' : Γ ⊩⟨ l ⟩ A ≡ B' # s),
     forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B' # s ⫽ rAB'
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -98,7 +98,7 @@ Qed.
 
 Theorem LRantiredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ A ↝* A')
-  `(conv : if l then decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) else decl (Γ ⊢ A ≡ A' # s))
+  `(conv : if l is Small then decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) else decl (Γ ⊢ A ≡ A' # s))
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A' ≡ B # s), forall t u,
     Γ ⊩⟨ l ⟩ t ≡ u ⦂ A' ≡ B # s ⫽ rA'B
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -112,7 +112,7 @@ Qed.
 
 Theorem LRantiredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ B ↝* B')
-  `(if l then decl (Γ ⊢ B ≡ B' ⦂ tU s # sType) else decl (Γ ⊢ B ≡ B' # s))
+  `(if l is Small then decl (Γ ⊢ B ≡ B' ⦂ tU s # sType) else decl (Γ ⊢ B ≡ B' # s))
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A ≡ B' # s), forall t u,
     Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B' # s ⫽ rA'B ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
 Proof.

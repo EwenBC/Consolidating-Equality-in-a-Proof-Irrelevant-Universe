@@ -420,7 +420,7 @@ Proof.
   all: ssimpl; ren; eauto using convTyRefl with typeclass_instances.
 Qed.
 
-Corollary ReflectVar2 `(r : Γ ,, A2 # s2 ,, A1 # s1 ,, A0 # s0 ⊩⟨ l ⟩ A ≡ B # s2) `(A = A2⟨↑ >>r ↑ >>r ↑⟩)
+Corollary ReflectVar2 `(r : Γ ,, A2 # s2 ,, A1 # s1 ,, A0 # s0 ⊩⟨ l ⟩ A ≡ B # s2) `(A = A2⟨(↑ >>r ↑) >>r ↑⟩)
   : Γ,, A2 # s2 ,, A1 # s1 ,, A0 # s0 ⊩⟨ l ⟩ tRel 2 ≡ tRel 2 ⦂ _ ≡ B # s2 ⫽ r.
 Proof.
   subst; assert (h := LRToDecl r).

@@ -48,7 +48,7 @@ Qed.
 
 
 Lemma RedStepStableLeft `(H : Γ ⊢ t ~annot u # s) `(red : Γ ⊢ t ↝ t')
-  : ∑ u', Γ ⊢ u ↝ u' × Γ ⊢ t' ~annot u' # s.
+  : ∑ u', (Γ ⊢ u ↝ u') × Γ ⊢ t' ~annot u' # s.
 Proof.
   revert u H; dependent induction red.
   all: try (intros; dependent destruction H; eexists; unshelve eexists; econstructor; eassumption).
@@ -63,7 +63,7 @@ Proof.
 Qed.
 
 Lemma RedStepStableRight `(H : Γ ⊢ t ~annot u # s) `(red : Γ ⊢ u ↝ u')
-  : ∑ t', Γ ⊢ t ↝ t' × Γ ⊢ t' ~annot u' # s.
+  : ∑ t', (Γ ⊢ t ↝ t') × Γ ⊢ t' ~annot u' # s.
 Proof.
   apply Symmetric in H. assert (H' := RedStepStableLeft H red).
   destruct H' as (? & red' & H'). apply Symmetric in H'.
@@ -74,7 +74,7 @@ Qed.
 
 Lemma RedStable `(H : Γ ⊢ t ~annot u # s)
   `(red: Γ ⊢ t ↝* t') `(wh: Deep.wh Γ t' j)
-  : ∑ u', Γ ⊢ u ↝* u' × Deep.wh Γ u' j × Γ ⊢ t' ~annot u' # s.
+  : ∑ u', (Γ ⊢ u ↝* u') × Deep.wh Γ u' j × Γ ⊢ t' ~annot u' # s.
 Proof.
   revert H j wh; dependent induction red.
   - intros H; dependent induction H.

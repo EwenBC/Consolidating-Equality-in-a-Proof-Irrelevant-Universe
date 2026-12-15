@@ -743,7 +743,7 @@ Arguments wh : clear implicits.
 Derive Signature for wh.
 
 Lemma convertRedConv `(⟦⊢ Γ⟧) `(h : Γ ⊢ tConvert s A B x ↝ t) :
-  ∑ nf, nty Γ A nf s ⇓ × (nty Γ B nf s ⇓).
+  ∑ nf, (nty Γ A nf s ⇓) × (nty Γ B nf s ⇓).
 Proof.
   dependent destruction h; subst; eexists; split; tea.
   all: try (eapply nftyToNty; econstructor; tea; fail).
@@ -1336,7 +1336,11 @@ End WfRedTm.
 Export(hints, notations) WfRedTm.
 
 Module WfRedTyPrc.
-Definition WfRedTyPrc Γ A B (l : level) s := if l then Γ ⊢ A ↝* B ⦂ tU s # sType else Γ ⊢ A ↝* B # s.
+Definition WfRedTyPrc Γ A B (l : level) s := 
+  match l with
+  | Small => Γ ⊢ A ↝* B ⦂ tU s # sType
+  | Large =>  Γ ⊢ A ↝* B # s
+  end.
 
 Notation "Γ ⊢⟨ l ⟩ A ↝* B # s" := (WfRedTyPrc Γ A B l s).
 
@@ -1553,7 +1557,7 @@ Proof.
   apply convTyRefl. tmcstr. assumption.
 Qed.
 
-Abbreviation ntyPrc l Γ A Nf s := (if (l : level) then ntm Γ A Nf (tU s) (tU s) sType else nty Γ A Nf s).
+Abbreviation ntyPrc l Γ A Nf s := (match (l : level) with | Small => ntm Γ A Nf (tU s) (tU s) sType | Large => nty Γ A Nf s end).
 Module NTyPrcUnary.
 Notation "Γ ⊢⟨ l ⟩ A ⇓ Nf # s" := (ntyPrc l Γ A Nf s ⇓) (at level 80, A, Nf at level 40).
 
@@ -1860,7 +1864,7 @@ Qed.
 Lemma WfRedTyPrcPreComp
   `(wfred : Γ ⊢⟨ l ⟩ A ↝* B # s)
   `(red : Γ ⊢ A' ↝* A)
-  `(conv : if l then decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) else decl (Γ ⊢ A' ≡ A # s))
+  `(conv : match l with | Small => decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) | Large => decl (Γ ⊢ A' ≡ A # s) end)
   : Γ ⊢⟨ l ⟩ A' ↝* B # s.
 Proof.
   destruct l; dependent destruction wfred.
@@ -1903,7 +1907,7 @@ Qed.
 Lemma WfRedTyPrcAntiComp
   `(wfred : Γ ⊢⟨ l ⟩ A ↝* B # s)
   `(red : Γ ⊢ A ↝* A')
-  `(conv : if l then decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) else decl (Γ ⊢ A ≡ A' # s))
+  `(conv : match l with | Small => decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) | Large => decl (Γ ⊢ A ≡ A' # s) end)
   : Γ ⊢⟨ l ⟩ A' ↝* B # s.
 Proof.
   destruct l; dependent destruction wfred; unshelve econstructor; tea.

@@ -179,8 +179,7 @@ Proof.
   - unshelve eexists.
     + apply TelRed_ε.
     + constructor.
-  - clear IHR2.
-    unshelve eexists.
+  - unshelve eexists.
     + unshelve (eapply TelRed_snoc).
       * eapply IHR1; eassumption.
       * intros.

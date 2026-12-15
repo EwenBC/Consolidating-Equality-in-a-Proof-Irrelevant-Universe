@@ -7,7 +7,7 @@ Corollary RenRed `(R : TelRed Γ Γ) `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢ren ρ
 Proof.
   induction R in Δ, wf, ρ, wfρ |- * using TelRed_rect; subst.
   - constructor.
-  - dependent destruction wfρ. clear X.
+  - dependent destruction wfρ.
     unshelve econstructor.
     + eapply TelRed_R_congr > [apply IHR with (ρ := rcomp rshift ρ) (wfρ := _)|..].
       all: reflexivity.

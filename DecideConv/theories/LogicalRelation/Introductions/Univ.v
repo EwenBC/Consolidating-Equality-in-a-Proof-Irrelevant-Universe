@@ -199,7 +199,7 @@ Proof.
   { eapply (transportR _ RtyB'). exact Rrhs. }
   lr_easy_invert '(UnivRed sSProp wf). lrrdecode None. clear lred rred.
   lr_easy_invert '(UnivRed s wf). lrrdecode (Some @RtyB).
-  clear lred rred RtyA Rlhs Rrhs RtyA'.
+  clear lred rred RtyA Rlhs Rrhs.
 
   eapply LR_Id with (Rty := RtyB).
   - econstructor > [reflexivity | constructor |].

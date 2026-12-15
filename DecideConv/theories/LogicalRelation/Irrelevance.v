@@ -5,7 +5,7 @@ Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
 Theorem irrelevance `(r1 : Γ ⊩⟨ l ⟩ A ≡ B # s) : forall `(r2 : Γ ⊩⟨ l' ⟩ A ≡ B # s),
   forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r1 ⇔ Γ ⊩⟨ l' ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r2.
 Proof.
-  enough (h : forall {l' s'} (r2 : Γ ⊩⟨ l' ⟩ A ≡ B # s'), s = s' ->
+  enough (h : forall l' s' (r2 : Γ ⊩⟨ l' ⟩ A ≡ B # s'), s = s' ->
   forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r1 ⇔ Γ ⊩⟨ l' ⟩ t ≡ u ⦂ A ≡ B # s' ⫽ r2)
   by (intros; eauto).
   induction r1 using LR_rect; intros * ; induction r2 using LR_rect; intros ?; subst;

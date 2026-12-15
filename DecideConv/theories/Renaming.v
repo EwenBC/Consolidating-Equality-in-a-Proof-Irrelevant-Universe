@@ -23,6 +23,7 @@ Hint Mode wf_ren - ! - : typeclass_instances.
 
 Lemma wf_ren_pointwise `(e : ρ =₁ τ) `(H : Δ ⊢ren ρ ⦂ Γ)
   : Δ ⊢ren τ ⦂ Γ.
+Proof.
   induction H in τ, e |- *.
   - constructor.
   - constructor.

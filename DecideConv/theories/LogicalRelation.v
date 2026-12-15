@@ -433,7 +433,7 @@ Lemma LR_easy_invert `(R : Γ ⊩⟨ l ⟩ A ≡ B # s) : match A return Type@{S
 | _ => unit
 end.
 Proof.
-  induction R using LR_rect; destruct A; try (exact tt); clear X X0.
+  induction R using LR_rect; destruct A; try (exact tt).
   all: try (eapply WfRedTyPrc.NoRed in lred as h > [ltac1:(noconf h)|constructor]).
   all: try (destruct areNeS as [h]; dependent destruction h).
   3: rewrite decideSProp_isSProp.
