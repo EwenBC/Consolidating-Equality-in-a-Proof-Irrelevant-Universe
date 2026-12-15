@@ -2,7 +2,6 @@ From MetaMLTT Require Import Prelude Syntax Context Paranoiac Renaming Weakening
 From MetaMLTT Require Import ElpiUtils.
 From Corelib Require Import CRelationClasses.
 
-Abbreviation decl := Paranoiac.derivation (j in scope decl_j_scope).
 Import Props.
 Import Props.Introductions.
 Import UntypedNotations.
@@ -82,8 +81,6 @@ Definition ConvertPiReducesTo
   tLam b2.
 
 Module Deep.
-Reserved Notation "Γ ⊢ t ↝ u" (u at level 50).
-Reserved Notation "Γ ⊢ t ↝* u" (u at level 40).
 
 #[universes(polymorphic=no)]
 Inductive deep : NKind -> Set :=
@@ -110,30 +107,30 @@ Inductive deep : NKind -> Set :=
   : `{Γ ⊢ tEmptyElim sEmpty P n ↝ tEmptyElim sEmpty P n'}
 
 | CastRule
-    `(nty Γ A nfA s ⇓)
-    `(nty Γ B nfB s ⇓)
+    `(Γ ⊢ A ⇓ nfA # s)
+    `(Γ ⊢ B ⇓ nfB # s)
     `(nfA = nfB)
     : `{Γ ⊢ tCast s A B p x ↝ tConvert s A B x}
 
 | Transp
-    `(nty Γ Px nfPx sP ⇓)
-    `(nty Γ Py nfPy sP ⇓)
+    `(Γ ⊢ Px ⇓ nfPx # sP)
+    `(Γ ⊢ Py ⇓ nfPy # sP)
     `(nfPx = nfPy)
     `(Px = P[x..])
     `(Py = P[y..])
     : `{Γ ⊢ tTransp s A x sP P h y p ↝ tConvert sP Px Py h}
 
 | ConvertCong1
-    `(nty Γ A nfA s ⇓)
-    `(nty Γ B nfB s ⇓)
+    `(Γ ⊢ A ⇓ nfA # s)
+    `(Γ ⊢ B ⇓ nfB # s)
     `(nfA = nfB)
     `(Γ ⊢ A ↝ A'')
     `(Γ ⊢ A ↝* A' # s)
   : `{Γ ⊢ tConvert s A B x ↝ tConvert s A' B x}
 
 | ConvertCong2
-    `(nty Γ A nfA s ⇓)
-    `(nty Γ B nfB s ⇓)
+    `(Γ ⊢ A ⇓ nfA # s)
+    `(Γ ⊢ B ⇓ nfB # s)
     `(nfA = nfB)
     `(whnf Γ A ⇓)
     `(Γ ⊢ B ↝ B'')
@@ -141,8 +138,8 @@ Inductive deep : NKind -> Set :=
   : `{Γ ⊢ tConvert s A B x ↝ tConvert s A B' x}
 
 | ConvertRedPi
-    `(nty Γ (tPi sDom Dom1 Cod1) Nf s ⇓)
-    `(nty Γ (tPi sDom Dom2 Cod2) Nf s ⇓)
+    `(Γ ⊢ (tPi sDom Dom1 Cod1) ⇓ Nf # s)
+    `(Γ ⊢ (tPi sDom Dom2 Cod2) ⇓ Nf # s)
   : `{Γ ⊢ tConvert s (tPi sDom Dom1 Cod1) (tPi sDom Dom2 Cod2) x ↝
         ConvertPiReducesTo sDom s Dom1 Cod1 Dom2 Cod2 x
       }
@@ -157,18 +154,18 @@ Inductive deep : NKind -> Set :=
   : `{Γ ⊢ tConvert sType (tU s) (tU s) x ↝ x}
 
 | ConvertRedIdType
-  `(nty Γ (tIdType s X1 Y1) Nf sSProp ⇓)
-  `(nty Γ (tIdType s X2 Y2) Nf sSProp ⇓)
+  `(Γ ⊢ (tIdType s X1 Y1) ⇓ Nf # sSProp)
+  `(Γ ⊢ (tIdType s X2 Y2) ⇓ Nf # sSProp)
   : `{Γ ⊢ tConvert sSProp (tIdType s X1 Y1) (tIdType s X2 Y2) x ↝ x}
 
 | ConvertRedId
-  `(nty Γ (tId s X1 lhs1 rhs1) Nf sSProp ⇓)
-  `(nty Γ (tId s X2 lhs2 rhs2) Nf sSProp ⇓)
+  `(Γ ⊢ (tId s X1 lhs1 rhs1) ⇓ Nf # sSProp)
+  `(Γ ⊢ (tId s X2 lhs2 rhs2) ⇓ Nf # sSProp)
   : `{Γ ⊢ tConvert sSProp (tId s X1 lhs1 rhs1) (tId s X2 lhs2 rhs2) x ↝ x}
 
 | ConvertRedNe
-    `(ne Γ A Ne (tU s) sType ⇓)
-    `(ne Γ B Ne (tU s) sType ⇓)
+    `(Γ ⊢ A ⇓ne Ne ⦂ (tU s) # sType)
+    `(Γ ⊢ B ⇓ne Ne ⦂ (tU s) # sType)
     `(whne Γ A ⇓)
     `(whne Γ B ⇓)
   : `{Γ ⊢ tConvert s A B x ↝ x}
@@ -176,7 +173,7 @@ Inductive deep : NKind -> Set :=
 (* Would work but issues with deriving the strong induction principle automatically *)
 (* | RedTy
   `(TransitiveClosure.transclos (fun A A' => Γ ⊢ A ↝ A') A A')
-  `(decl (Γ ⊢ A ≡ A' # s))
+  `(⟦Γ ⊢ A ≡ A' # s⟧)
   : Γ ⊢ A ↝* A' # s *)
 
 | RedNoStep
@@ -190,20 +187,19 @@ Inductive deep : NKind -> Set :=
 | RedTy
   `(Γ ⊢ A ↝* A')
   `(whnf Γ A' ⇓)
-  `(decl (Γ ⊢ A ≡ A' # s))
+  `(⟦Γ ⊢ A ≡ A' # s⟧)
   : Γ ⊢ A ↝* A' # s
 
 | RedTm
   `(Γ ⊢ t ↝* u)
   `(whnf Γ u ⇓)
-  `(decl (Γ ⊢ t ≡ u ⦂ A # s))
+  `(⟦Γ ⊢ t ≡ u ⦂ A # s⟧)
   : Γ ⊢ t ↝* u ⦂ A # s
 
 | NormType
   `(Γ ⊢ A ↝* A' # s)
-  `((nfty Γ A' Nf s) ⇓)
-  : (nty Γ A Nf s) ⇓
-
+  `((Γ ⊢wh A' ⇓ Nf # s))
+  : Γ ⊢ A ⇓ Nf # s
 | NormTm
   `(Γ ⊢ A ↝* A' # s)
   `(Γ ⊢ t ↝* t' ⦂ A' # s)
@@ -212,151 +208,151 @@ Inductive deep : NKind -> Set :=
   : (ntm Γ t nf A Nf s)⇓
 
 | IrrelTm
-  `(nty Γ A Nf sSProp ⇓)
-  `(decl (Γ ⊢ t ⦂ A # sSProp))
-  : ntm Γ t (dummyNf Nf) A Nf sSProp ⇓
+  `(Γ ⊢ A ⇓ Nf # sSProp)
+  `(⟦Γ ⊢ t ⦂ A # sSProp⟧)
+  : Γ ⊢ t ⇓ (dummyNf Nf) ⦂ A ⇓ Nf # sSProp
 
 | PiTyNf
-  `(nty Γ Dom NfDom sD ⇓)
-  `(nty (Γ ,, Dom # sD) Cod NfCod s ⇓)
-  : nfty Γ (tPi sD Dom Cod) (tPi sD NfDom NfCod) s ⇓
+  `(Γ ⊢ Dom ⇓ NfDom # sD)
+  `((Γ ,, Dom # sD) ⊢ Cod ⇓ NfCod # s)
+  : Γ ⊢wh (tPi sD Dom Cod) ⇓ (tPi sD NfDom NfCod) # s
 
 | NatTyNf
-  `(decl (⊢ Γ))
-  : `{nfty Γ tNat tNat s ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh tNat ⇓ tNat # s}
 
 | EmptyTyNf
-  `(decl (⊢ Γ))
-  : `{nfty Γ tEmpty tEmpty s ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh tEmpty ⇓ tEmpty # s}
 
 | UTyNf
-  `(decl (⊢ Γ))
-  : `{nfty Γ (tU s) (tU s) sType ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh (tU s) ⇓ (tU s) # sType}
 
 | IdTypeNf
-    `(nty Γ A NfA s ⇓)
-    `(nty Γ B NfB s ⇓)
-  : `{nfty Γ (tIdType s A B) (tIdType s NfA NfB) sSProp ⇓}
+    `(Γ ⊢ A ⇓ NfA # s)
+    `(Γ ⊢ B ⇓ NfB # s)
+  : `{Γ ⊢wh (tIdType s A B) ⇓ (tIdType s NfA NfB) # sSProp}
 
 | IdNf
-    `(ntm Γ x nfx A NfA s ⇓)
-    `(ntm Γ y nfy A NfA s ⇓)
-  : `{nfty Γ (tId s A x y) (tId s NfA nfx nfy) sSProp ⇓}
+    `(Γ ⊢ x ⇓ nfx ⦂ A ⇓ NfA # s)
+    `(Γ ⊢ y ⇓ nfy ⦂ A ⇓ NfA # s)
+  : `{Γ ⊢wh (tId s A x y) ⇓ (tId s NfA nfx nfy) # sSProp}
 
 | NeTyNf
-  `(ne Γ A Ne (tU s) sType ⇓)
-  : nfty Γ A Ne s ⇓
+  `(Γ ⊢ A ⇓ne Ne ⦂ (tU s) # sType)
+  : Γ ⊢wh A ⇓ Ne # s
 
 | PiTmNf
-  `(s <> sSProp -> ntm Γ Dom NfDom (tU sD) (tU sD) sType ⇓)
-  `(s = sSProp -> nty Γ Dom NfDom sD ⇓)
-  `(ntm (Γ ,, Dom # sD) Cod NfCod (tU s) (tU s) sType ⇓)
-  : `(nftm Γ (tPi sD Dom Cod) (tPi sD NfDom NfCod) (tU s) (tU s) sType ⇓)
+  `(s <> sSProp -> Γ ⊢ Dom ⇓ NfDom ⦂ (tU sD) ⇓ (tU sD) # sType)
+  `(s = sSProp -> Γ ⊢ Dom ⇓ NfDom # sD)
+  `((Γ ,, Dom # sD) ⊢ Cod ⇓ NfCod ⦂ (tU s) ⇓ (tU s) # sType)
+  : `(Γ ⊢wh (tPi sD Dom Cod) ⇓ (tPi sD NfDom NfCod) ⦂ (tU s) ⇓ (tU s) # sType)
 
 | NatTmNf
-  `(decl (⊢ Γ))
-  : `{nftm Γ tNat tNat (tU s) (tU s) sType ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh tNat ⇓ tNat ⦂ (tU s) ⇓ (tU s) # sType}
 
 | EmptyTmNf
-  `(decl (⊢ Γ))
-  : `{nftm Γ tEmpty tEmpty (tU s) (tU s) sType ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh tEmpty ⇓ tEmpty ⦂ (tU s) ⇓ (tU s) # sType}
 
 | IdTypeTmNf
-    `(ntm Γ A NfA (tU s) (tU s) sType ⇓)
-    `(ntm Γ B NfB (tU s) (tU s) sType ⇓)
-  : `{nftm Γ (tIdType s A B) (tIdType s NfA NfB) (tU sSProp) (tU sSProp) sType ⇓}
+    `(Γ ⊢ A ⇓ NfA ⦂ (tU s) ⇓ (tU s) # sType)
+    `(Γ ⊢ B ⇓ NfB ⦂ (tU s) ⇓ (tU s) # sType)
+  : `{Γ ⊢wh (tIdType s A B) ⇓ (tIdType s NfA NfB) ⦂ (tU sSProp) ⇓ (tU sSProp) # sType}
 
 | IdTmNf
-    `(ntm Γ A NfA (tU s) (tU s) sType ⇓)
-    `(ntm Γ x nfx A NfA s ⇓)
-    `(ntm Γ y nfy A NfA s ⇓)
-  : `{nftm Γ (tId s A x y) (tId s NfA nfx nfy) (tU sSProp) (tU sSProp) sType ⇓}
+    `(Γ ⊢ A ⇓ NfA ⦂ (tU s) ⇓ (tU s) # sType)
+    `(Γ ⊢ x ⇓ nfx ⦂ A ⇓ NfA # s)
+    `(Γ ⊢ y ⇓ nfy ⦂ A ⇓ NfA # s)
+  : `{Γ ⊢wh (tId s A x y) ⇓ (tId s NfA nfx nfy) ⦂ (tU sSProp) ⇓ (tU sSProp) # sType}
 
 | FunTmNf
-  `(nty Γ Dom NfDom sD ⇓)
-  `(nty (Γ ,, Dom # sD) Cod NfCod s ⇓)
-  `(decl (Γ ⊢ f ⦂ tPi sD Dom Cod # s))
-  `(ntm (Γ ,, Dom # sD) (eta_expand sD Dom Cod f) nf Cod NfCod s ⇓)
-  : nftm Γ f (tLam nf) (tPi sD Dom Cod) (tPi sD NfDom NfCod) s ⇓
+  `(Γ ⊢ Dom ⇓ NfDom # sD)
+  `((Γ ,, Dom # sD) ⊢ Cod ⇓ NfCod # s)
+  `(⟦Γ ⊢ f ⦂ tPi sD Dom Cod # s⟧)
+  `((Γ ,, Dom # sD) ⊢ (eta_expand sD Dom Cod f) ⇓ nf ⦂ Cod ⇓ NfCod # s)
+  : Γ ⊢wh f ⇓ (tLam nf) ⦂ (tPi sD Dom Cod) ⇓ (tPi sD NfDom NfCod) # s
 
 | ZeroTmNf
-  `(decl (⊢ Γ))
-  : `{nftm Γ tZero tZero tNat tNat s ⇓}
+  `(⟦⊢ Γ⟧)
+  : `{Γ ⊢wh tZero ⇓ tZero ⦂ tNat ⇓ tNat # s}
 
 | SuccTmNf
-  `(ntm Γ t nf tNat tNat s ⇓)
-  : `{nftm Γ (tSucc t) (tSucc nf) tNat tNat s ⇓}
+  `(Γ ⊢ t ⇓ nf ⦂ tNat ⇓ tNat # s)
+  : `{Γ ⊢wh (tSucc t) ⇓ (tSucc nf) ⦂ tNat ⇓ tNat # s}
 
 | NeTmNf
-  `(nfty Γ A Nf s ⇓)
-  `(ne Γ n nen A s ⇓)
+  `(Γ ⊢wh A ⇓ Nf # s)
+  `(Γ ⊢ n ⇓ne nen ⦂ A # s)
   `(posTyb A)
-  : nftm Γ n nen A Nf s ⇓
+  : Γ ⊢wh n ⇓ nen ⦂ A ⇓ Nf # s
 
 | VarNe {n}
   `(in_ctx Γ n A s)
-  `(decl (Γ ⊢ R ≡ A # s))
-  : ne Γ (tRel n) (tRel n) R s ⇓
+  `(⟦Γ ⊢ R ≡ A # s⟧)
+  : Γ ⊢ (tRel n) ⇓ne (tRel n) ⦂ R # s
 
 | AppNe {Cod}
-  `(nty Γ Dom NfDom sD ⇓)
-  `(nty (Γ ,, Dom # sD) Cod NfCod s ⇓)
-  `(ne Γ f nef (tPi sD Dom Cod) s ⇓)
-  `(ntm Γ a nfa Dom NfDom sD ⇓)
-  `(decl (Γ ⊢ R ≡ Cod[a ..] # s))
-  : ne Γ (tApp sD Dom Cod f a) (tApp sD NfDom NfCod nef nfa) R s ⇓
+  `(Γ ⊢ Dom ⇓ NfDom # sD)
+  `((Γ ,, Dom # sD) ⊢ Cod ⇓ NfCod # s)
+  `(Γ ⊢ f ⇓ne nef ⦂ (tPi sD Dom Cod) # s)
+  `(Γ ⊢ a ⇓ nfa ⦂ Dom ⇓ NfDom # sD)
+  `(⟦Γ ⊢ R ≡ Cod[a ..] # s⟧)
+  : Γ ⊢ (tApp sD Dom Cod f a) ⇓ne (tApp sD NfDom NfCod nef nfa) ⦂ R # s
 
 | NatElimNe
   `(allowed_elimination elimkind.General s sP)
-  `(ne Γ n nen tNat s ⇓)
-  `(nty (Γ ,, tNat # s) P NfP sP ⇓)
-  (* `(nty Γ P[tZero..] NfPz sP ⇓)
+  `(Γ ⊢ n ⇓ne nen ⦂ tNat # s)
+  `((Γ ,, tNat # s) ⊢ P ⇓ NfP # sP)
+  (* `(Γ ⊢ P[tZero..] ⇓ NfPz # sP)
   `(nty (Γ ,, tNat # s) P[tSucc (tRel 0) .:s ↑] NfPs sP ⇓) *)
-  `(ntm Γ hz nfhz P[tZero ..] NfPz sP ⇓)
+  `(Γ ⊢ hz ⇓ nfhz ⦂ P[tZero ..] ⇓ NfPz # sP)
   `(ntm (Γ ,, tNat # s ,, P # sP) hs nfhs
      P[ tSucc (tRel 1) .:s ↑ >>r ↑] NfPs sP ⇓)
-  `(decl (Γ ⊢ R ≡ P[n ..] # sP))
-  : ne Γ (tNatElim s P hz hs n) (natElimNf s NfP NfPz NfPs nfhz nfhs nen) R sP ⇓
+  `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
+  : Γ ⊢ (tNatElim s P hz hs n) ⇓ne (natElimNf s NfP NfPz NfPs nfhz nfhs nen) ⦂ R # sP
 
 | EmptyElimNe
   `(allowed_elimination elimkind.Explosion s sP)
   `(s = sSProp -> ⟦Γ ⊢ n ⦂ tEmpty # s⟧ × nen = dummyNf tEmpty)
-  `(s <> sSProp -> ne Γ n nen tEmpty s ⇓)
-  `(nty (Γ ,, tEmpty # s) P NfP sP ⇓)
-  `(decl (Γ ⊢ R ≡ P[n ..] # sP))
-  : ne Γ (tEmptyElim s P n) (tEmptyElim s NfP nen) R sP ⇓
+  `(s <> sSProp -> Γ ⊢ n ⇓ne nen ⦂ tEmpty # s)
+  `((Γ ,, tEmpty # s) ⊢ P ⇓ NfP # sP)
+  `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
+  : Γ ⊢ (tEmptyElim s P n) ⇓ne (tEmptyElim s NfP nen) ⦂ R # sP
 
 | CastNe
-    `(nty Γ A NfA s ⇓)
-    `(nty Γ B NfB s ⇓)
-    `(ntm Γ p nfp (tIdType s A B) (tIdType s NfA NfB) sSProp ⇓)
-    `(ntm Γ x nfx A NfA s ⇓)
+    `(Γ ⊢ A ⇓ NfA # s)
+    `(Γ ⊢ B ⇓ NfB # s)
+    `(Γ ⊢ p ⇓ nfp ⦂ (tIdType s A B) ⇓ (tIdType s NfA NfB) # sSProp)
+    `(Γ ⊢ x ⇓ nfx ⦂ A ⇓ NfA # s)
     `(NfA <> NfB)
-    `(decl (Γ ⊢ R ≡ B # s))
-  : `{ne Γ (tCast s A B p x) (tCast s NfA NfB nfp nfx) R s ⇓}
+    `(⟦Γ ⊢ R ≡ B # s⟧)
+  : `{Γ ⊢ (tCast s A B p x) ⇓ne (tCast s NfA NfB nfp nfx) ⦂ R # s}
 
 | TranspNe
-  `(nty Γ A NfA s ⇓)
-  `(ntm Γ x nfx A NfA s ⇓)
-  `(nty (Γ ,, A # s) P NfP sP ⇓)
-  `(ntm Γ h nfh P[x..] NfPx sP ⇓)
-  `(ntm Γ y nfy A NfA s ⇓)
-  `(ntm Γ p nfp (tId s A x y) (tId s NfA nfx nfy) sSProp ⇓)
-  `(nty Γ P[x..] NfPx sP ⇓)
-  `(nty Γ P[y..] NfPy sP ⇓)
+  `(Γ ⊢ A ⇓ NfA # s)
+  `(Γ ⊢ x ⇓ nfx ⦂ A ⇓ NfA # s)
+  `((Γ ,, A # s) ⊢ P ⇓ NfP # sP)
+  `(Γ ⊢ h ⇓ nfh ⦂ P[x..] ⇓ NfPx # sP)
+  `(Γ ⊢ y ⇓ nfy ⦂ A ⇓ NfA # s)
+  `(Γ ⊢ p ⇓ nfp ⦂ (tId s A x y) ⇓ (tId s NfA nfx nfy) # sSProp)
+  `(Γ ⊢ P[x..] ⇓ NfPx # sP)
+  `(Γ ⊢ P[y..] ⇓ NfPy # sP)
   `(NfPx <> NfPy)
-  `(decl (Γ ⊢ R ≡ P[y..] # sP))
+  `(⟦Γ ⊢ R ≡ P[y..] # sP⟧)
   : `{ne Γ (tTransp s A x sP P h y p)  (transpNf s NfA nfx sP NfP NfPx nfh nfy NfPy nfp) R sP ⇓}
 
 
 | ConvertNe
-    `(nty Γ A NfA s ⇓)
-    `(nty Γ B NfB s ⇓)
+    `(Γ ⊢ A ⇓ NfA # s)
+    `(Γ ⊢ B ⇓ NfB # s)
     `(⟦Γ ⊢ A ≡ B # s⟧)
-    `(ntm Γ x nfx A NfA s ⇓)
+    `(Γ ⊢ x ⇓ nfx ⦂ A ⇓ NfA # s)
     `(NfA <> NfB)
-    `(decl (Γ ⊢ R ≡ B # s))
-  : `{ne Γ (tConvert s A B x) (tConvert s NfA NfB nfx) R s ⇓}
+    `(⟦Γ ⊢ R ≡ B # s⟧)
+  : `{Γ ⊢ (tConvert s A B x) ⇓ne (tConvert s NfA NfB nfx) ⦂ R # s}
 
 | WhPi : `{whnf Γ (tPi sA A B) ⇓}
 | WhNat : `{whnf Γ tNat ⇓}
@@ -373,23 +369,28 @@ Inductive deep : NKind -> Set :=
 | WhNatElim s P hz hs `(whne Γ n ⇓) : `{whne Γ (tNatElim s P hz hs n) ⇓}
 | WhEmptyElim s P `(s <> sSProp -> whne Γ n ⇓) : `{whne Γ (tEmptyElim s P n) ⇓}
 | WhCast
-    `(nty Γ A nfA s ⇓)
-    `(nty Γ B nfB s ⇓)
+    `(Γ ⊢ A ⇓ nfA # s)
+    `(Γ ⊢ B ⇓ nfB # s)
   : nfA <> nfB -> `{whne Γ (tCast s A B p x) ⇓}
 | WhTransp
-    `(nty Γ P[x..] nfPx sP ⇓)
-    `(nty Γ P[y..] nfPy sP ⇓)
+    `(Γ ⊢ P[x..] ⇓ nfPx # sP)
+    `(Γ ⊢ P[y..] ⇓ nfPy # sP)
   : nfPx <> nfPy -> `{whne Γ (tTransp s A x sP P h y p) ⇓}
 | WhConvert
-    `(nty Γ A nfA s ⇓)
-    `(nty Γ B nfB s ⇓)
+    `(Γ ⊢ A ⇓ nfA # s)
+    `(Γ ⊢ B ⇓ nfB # s)
   : nfA <> nfB -> `{whne Γ (tConvert s A B x) ⇓}
 
 where "t ⇓" := (deep t)
 and   "Γ ⊢ t ↝ u" := (deep (redos Γ t u))
 and   "Γ ⊢ t ↝* u" := (deep (redms Γ t u))
 and   "Γ ⊢ A ↝* B # s" := (deep (rty Γ A B s))
-and   "Γ ⊢ t ↝* u ⦂ A # s" := (deep (rtm Γ t u A s)).
+and   "Γ ⊢ t ↝* u ⦂ A # s" := (deep (rtm Γ t u A s))
+and   "Γ ⊢ A ⇓ Nf # s" := (deep (nty Γ A Nf s))
+and   "Γ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s" := (deep (ntm Γ t nf A Nf s))
+and   "Γ ⊢wh A ⇓ Nf # s" := (deep (nfty Γ A Nf s))
+and   "Γ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s" := (deep (nftm Γ t nf A Nf s))
+and   "Γ ⊢ t ⇓ne n ⦂ A # s" := (deep (ne Γ t n A s)).
 
 Derive Signature for deep.
 
@@ -417,13 +418,13 @@ Definition ctx_of_deep j :=
   end.
 
 Lemma Correct `(H : j⇓) : match j with
-| nty Γ A _ s => decl (Γ ⊢ A # s)
-| ntm Γ t _ A _ s => decl (Γ ⊢ t ⦂ A # s)
-| nfty Γ A _ s => decl (Γ ⊢ A # s)
-| nftm Γ t _ A _ s => decl (Γ ⊢ t ⦂ A # s)
-| ne Γ t _ A s => decl (Γ ⊢ t ⦂ A # s)
-| rty Γ A B s => decl (Γ ⊢ A ≡ B # s)
-| rtm Γ t u A s => decl (Γ ⊢ t ≡ u ⦂ A # s)
+| nty Γ A _ s => ⟦Γ ⊢ A # s⟧
+| ntm Γ t _ A _ s => ⟦Γ ⊢ t ⦂ A # s⟧
+| nfty Γ A _ s => ⟦Γ ⊢ A # s⟧
+| nftm Γ t _ A _ s => ⟦Γ ⊢ t ⦂ A # s⟧
+| ne Γ t _ A s => ⟦Γ ⊢ t ⦂ A # s⟧
+| rty Γ A B s => ⟦Γ ⊢ A ≡ B # s⟧
+| rtm Γ t u A s => ⟦Γ ⊢ t ≡ u ⦂ A # s⟧
 | _ => unit
 end.
 Proof.
@@ -458,26 +459,26 @@ Proof. now apply (@Correct ltac2:(apply rty)). Qed.
 Lemma rtmCorrect `(Γ ⊢ t ↝* u ⦂ A # s) : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧.
 Proof. now apply (@Correct ltac2:(apply rtm)). Qed.
 
-Lemma nftyCorrect `(nfty Γ A Nf s ⇓) : ⟦Γ ⊢ A # s⟧.
+Lemma nftyCorrect `(Γ ⊢wh A ⇓ Nf # s) : ⟦Γ ⊢ A # s⟧.
 Proof. eapply (@Correct ltac2:(apply nfty)); eassumption. Qed.
 
-Lemma ntyCorrect `(nty Γ A Nf s ⇓) : ⟦Γ ⊢ A # s⟧.
+Lemma ntyCorrect `(Γ ⊢ A ⇓ Nf # s) : ⟦Γ ⊢ A # s⟧.
 Proof. eapply (@Correct ltac2:(apply nty)); eassumption. Qed.
 
-Lemma nftmCorrect `(nftm Γ t nf A Nf s ⇓) : ⟦Γ ⊢ t ⦂ A # s⟧.
+Lemma nftmCorrect `(Γ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s) : ⟦Γ ⊢ t ⦂ A # s⟧.
 Proof. eapply (@Correct ltac2:(apply nftm)); eassumption. Qed.
 
-Lemma ntmCorrect `(ntm Γ t nf A Nf s ⇓) : ⟦Γ ⊢ t ⦂ A # s⟧.
+Lemma ntmCorrect `(Γ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s) : ⟦Γ ⊢ t ⦂ A # s⟧.
 Proof. eapply (@Correct ltac2:(apply ntm)); eassumption. Qed.
 
-Lemma neCorrect `(ne Γ t n A s ⇓) : ⟦Γ ⊢ t ⦂ A # s⟧.
+Lemma neCorrect `(Γ ⊢ t ⇓ne n ⦂ A # s) : ⟦Γ ⊢ t ⦂ A # s⟧.
 Proof. eapply (@Correct ltac2:(apply ne)); eassumption. Qed.
 
 Hint Resolve rtyCorrect rtmCorrect nftyCorrect ntyCorrect nftmCorrect ntmCorrect neCorrect : boundary.
 
 Lemma Boundary `(h : j⇓) : match j with
-| nftm Γ t nf A Nf s => nfty Γ A Nf s ⇓
-| ntm Γ t nf A Nf s => nty Γ A Nf s ⇓
+| nftm Γ t nf A Nf s => Γ ⊢wh A ⇓ Nf # s
+| ntm Γ t nf A Nf s => Γ ⊢ A ⇓ Nf # s
 | _ => unit
 end.
 Proof.
@@ -494,7 +495,7 @@ Qed.
 
 Lemma CorrectBnd `(H : j⇓) : match j with
 | ntm Γ t _ A _ s
-| nftm Γ t _ A _ s => decl (Γ ⊢ A # s)
+| nftm Γ t _ A _ s => ⟦Γ ⊢ A # s⟧
 | _ => unit
 end.
 Proof.
@@ -507,16 +508,16 @@ Lemma wkConvertPiReducesTo :
     ConvertPiReducesTo sDom s Dom1⟨ρ⟩ Cod1⟨up_ren ρ⟩ Dom2⟨ρ⟩ Cod2⟨up_ren ρ⟩ x⟨ρ⟩ }.
 Proof. intros; unfold ConvertPiReducesTo; now ssimpl. Qed.
 
-Lemma Wk `(H : j⇓) `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ ctx_of_deep j) : match j with
+Lemma Wk `(H : j⇓) `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ ctx_of_deep j) : match j with
 | redos Γ A A' => Δ ⊢ A⟨ρ⟩ ↝ A'⟨ρ⟩
 | redms Γ A A' => Δ ⊢ A⟨ρ⟩ ↝* A'⟨ρ⟩
 | rty Γ A B s => Δ ⊢ A⟨ρ⟩ ↝* B⟨ρ⟩ # s
 | rtm Γ t u A s => Δ ⊢ t⟨ρ⟩ ↝* u⟨ρ⟩ ⦂ A⟨ρ⟩ # s
-| nty Γ A Nf s => nty Δ A⟨ρ⟩ Nf⟨ρ⟩ s ⇓
-| ntm Γ t nf A Nf s => ntm Δ t⟨ρ⟩ nf⟨ρ⟩ A⟨ρ⟩ Nf⟨ρ⟩ s ⇓
-| nfty Γ A Nf s => nfty Δ A⟨ρ⟩ Nf⟨ρ⟩ s ⇓
-| nftm Γ t nf A Nf s => nftm Δ t⟨ρ⟩ nf⟨ρ⟩ A⟨ρ⟩ Nf⟨ρ⟩ s ⇓
-| ne Γ t n A s => ne Δ t⟨ρ⟩ n⟨ρ⟩ A⟨ρ⟩ s ⇓
+| nty Γ A Nf s => Δ ⊢ A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
+| ntm Γ t nf A Nf s => Δ ⊢ t⟨ρ⟩ ⇓ nf⟨ρ⟩ ⦂ A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
+| nfty Γ A Nf s => Δ ⊢wh A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
+| nftm Γ t nf A Nf s => Δ ⊢wh t⟨ρ⟩ ⇓ nf⟨ρ⟩ ⦂ A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
+| ne Γ t n A s => Δ ⊢ t⟨ρ⟩ ⇓ne n⟨ρ⟩ ⦂ A⟨ρ⟩ # s
 | whnf Γ t => whnf Δ t⟨ρ⟩ ⇓
 | whne Γ t => whne Δ t⟨ρ⟩ ⇓
 end.
@@ -543,7 +544,7 @@ Proof.
       cbn in IHcorrect. econstructor > [intros;eauto|intros; exfalso; eauto|].
       apply IHdeep > [|typeclasses eauto]. eauto using wfTyEl, WfCtxCons with boundary.
   - specialize (IHdeep1 Δ wf ρ wfρ). apply Correct in IHdeep1 as correct. cbn in correct.
-    assert (decl (⊢ Δ ,, Dom⟨ρ⟩ # sD)) as wfext. { eauto using wfCtxCons with boundary. }
+    assert (⟦⊢ Δ ,, Dom⟨ρ⟩ # sD⟧) as wfext. { eauto using wfCtxCons with boundary. }
     specialize (IHdeep2 _ wfext (up_ren ρ) _).
     unshelve (especialize (IHdeep3 (Δ ,, Dom⟨ρ⟩ # sD) wfext (up_ren ρ) _)). ssimpl in IHdeep3.
     cbn.
@@ -552,29 +553,29 @@ Proof.
   - econstructor > [..| destruct A; exact posTyb0]; eauto.
   - econstructor. eapply in_ctx_wk; eassumption. wk; tea; tc.
   - specialize (IHdeep1 _ wf ρ _).  apply Correct in IHdeep1 as cor. cbn in cor.
-    assert (decl (⊢ Δ ,, Dom⟨ρ⟩ # sD)) as wfext. { eauto using wfCtxCons with boundary. }
+    assert (⟦⊢ Δ ,, Dom⟨ρ⟩ # sD⟧) as wfext. { eauto using wfCtxCons with boundary. }
     specialize (IHdeep2 _ wfext (up_ren ρ) _).
     cbn. econstructor; eauto.
-    eapply (eq_rect _ (fun x => decl (_ ⊢ _ ≡ x # _))) > [wk; tea; tc|].
+    eapply (eq_rect _ (fun x => ⟦_ ⊢ _ ≡ x # _⟧)) > [wk; tea; tc|].
     now ssimpl.
   - specialize (IHdeep1 _ wf ρ _).
-    assert (decl (⊢ Δ ,, tNat # s)) as wfext. { eauto with typing boundary. }
+    assert (⟦⊢ Δ ,, tNat # s⟧) as wfext. { eauto with typing boundary. }
     specialize (IHdeep2 _ wfext (up_ren ρ) _).
     specialize (IHdeep3 _ wf ρ _).
-    assert (decl (⊢ Δ ,, tNat # s ,, P⟨up_ren ρ⟩ # sP)) as wfextext.
+    assert (⟦⊢ Δ ,, tNat # s ,, P⟨up_ren ρ⟩ # sP⟧) as wfextext.
     { apply Correct in IHdeep2. cbn in IHdeep2. eauto with typing boundary. }
     specialize (IHdeep4 _ wfextext (up_ren (up_ren ρ)) _).
     ssimpl in IHdeep3.
     ssimpl in IHdeep4.
     cbn. constructor > [try ssimpl; tea ..|].
-    eapply (eq_rect _ (fun x => decl (_ ⊢ _ ≡ x # _))) > [wk; tea; tc|].
+    eapply (eq_rect _ (fun x => ⟦_ ⊢ _ ≡ x # _⟧)) > [wk; tea; tc|].
     now ssimpl.
   - assert ⟦⊢ Δ ,, tEmpty # s⟧ by eauto with typing boundary.
    cbn; econstructor; intros; eauto with typing boundary.
     + forward H 1; tea; destruct H; subst; split; eauto.
       change tEmpty with tEmpty⟨ρ⟩; wk; tea; tc.
     + applyFromCtx; eauto with typeclass_instances.
-    + ssimpl. wk with (ρ:=ρ) in decl0 > [ssimpl in decl0; tea| | tc]; tea.
+    + ssimpl. wk with (ρ:=ρ) in H3 > [ssimpl in H3; tea| | tc]; tea.
   - eapply CastNe; fold rename; eauto using wk_tm_inj.
     ren; boundary.
   - assert ⟦⊢ Δ ,, A⟨ρ⟩ # s⟧ as wfext by eauto using wfCtxCons with boundary.
@@ -584,7 +585,7 @@ Proof.
     + specialize (IHdeep7 _ wf ρ _); ssimpl in IHdeep7; ssimpl; tea.
     + specialize (IHdeep8 _ wf ρ _); ssimpl in IHdeep8; ssimpl; tea.
     + eauto using wk_tm_inj.
-    + wk with (ρ:=ρ) in decl0 > [..| tc]; tea ; ssimpl in decl0; now ssimpl.
+    + wk with (ρ:=ρ) in H8 > [..| tc]; tea ; ssimpl in H8; now ssimpl.
   - eapply ConvertNe; fold rename.
     exact (IHdeep1 Δ wf ρ wfρ).
     exact (IHdeep2 Δ wf ρ wfρ).
@@ -605,7 +606,7 @@ Proof.
 Qed.
 
 Lemma in_ctx_chCtx `(H : in_ctx Γ n A s) `(cctx : convctx Δ Γ)
-  : ∑ B, in_ctx Δ n B s × decl (Δ ⊢ B ≡ A # s).
+  : ∑ B, in_ctx Δ n B s × ⟦Δ ⊢ B ≡ A # s⟧.
 Proof.
   induction H in Δ, cctx |- *; dependent destruction cctx.
   - eexists; split > [econstructor|].
@@ -621,11 +622,11 @@ Lemma ChCtx `(H : j⇓) `(cctx : convctx Δ (ctx_of_deep j)) : match j with
 | redms Γ A A' => Δ ⊢ A ↝* A'
 | rty Γ A B s => Δ ⊢ A ↝* B # s
 | rtm Γ t u A s => Δ ⊢ t ↝* u ⦂ A # s
-| nty Γ A Nf s => nty Δ A Nf s ⇓
-| ntm Γ t nf A Nf s => ntm Δ t nf A Nf s ⇓
-| nfty Γ A Nf s => nfty Δ A Nf s ⇓
-| nftm Γ t nf A Nf s => nftm Δ t nf A Nf s ⇓
-| ne Γ t n A s => ne Δ t n A s ⇓
+| nty Γ A Nf s => Δ ⊢ A ⇓ Nf # s
+| ntm Γ t nf A Nf s => Δ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s
+| nfty Γ A Nf s => Δ ⊢wh A ⇓ Nf # s
+| nftm Γ t nf A Nf s => Δ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s
+| ne Γ t n A s => Δ ⊢ t ⇓ne n ⦂ A # s
 | whnf Γ t => whnf Δ t ⇓
 | whne Γ t => whne Δ t ⇓
 end.
@@ -687,8 +688,8 @@ Proof.
     eapply (@Props.Substitution.chCtx ConvTy); tea.
 Qed.
 
-Lemma ConvNe `(H : ne Γ n nen A s ⇓) `(d : decl (Γ ⊢ A ≡ B # s))
-  : ne Γ n nen B s ⇓.
+Lemma ConvNe `(H : Γ ⊢ n ⇓ne nen ⦂ A # s) `(d : ⟦Γ ⊢ A ≡ B # s⟧)
+  : Γ ⊢ n ⇓ne nen ⦂ B # s.
 Proof.
   revert d.
   dependent induction H; intros d.
@@ -714,22 +715,22 @@ Proof.
   now apply convTyRefl.
 Qed.
 
-Lemma nftyToNty `(h : nfty Γ A Nf s ⇓) : nty Γ A Nf s ⇓.
+Lemma nftyToNty `(h : Γ ⊢wh A ⇓ Nf # s) : Γ ⊢ A ⇓ Nf # s.
 Proof.
   econstructor; tea; apply reflRty; tea.
   1: boundary.
   now apply Whnf in h.
 Qed.
 
-Lemma neConv `(h : ne Γ t n A s ⇓) `(⟦Γ ⊢ A ≡ B # s⟧) : ne Γ t n B s ⇓.
+Lemma neConv `(h : Γ ⊢ t ⇓ne n ⦂ A # s) `(⟦Γ ⊢ A ≡ B # s⟧) : Γ ⊢ t ⇓ne n ⦂ B # s.
 Proof.
   dependent destruction h.
   all: econstructor; tea; trans; tea; now sym.
 Qed.
 
 Lemma convertRedNe
-  `(ne Γ A Ne (tU s) sType ⇓)
-  `(ne Γ B Ne (tU s) sType ⇓)
+  `(Γ ⊢ A ⇓ne Ne ⦂ (tU s) # sType)
+  `(Γ ⊢ B ⇓ne Ne ⦂ (tU s) # sType)
   : `{Γ ⊢ tConvert s A B x ↝ x}.
 Proof. intros; econstructor; tea; eapply (@Whnf ltac2:(apply ne)); tea. Qed.
 
@@ -743,34 +744,34 @@ Arguments wh : clear implicits.
 Derive Signature for wh.
 
 Lemma convertRedConv `(⟦⊢ Γ⟧) `(h : Γ ⊢ tConvert s A B x ↝ t) :
-  ∑ nf, (nty Γ A nf s ⇓) × (nty Γ B nf s ⇓).
+  ∑ nf, (Γ ⊢ A ⇓ nf # s) × (Γ ⊢ B ⇓ nf # s).
 Proof.
   dependent destruction h; subst; eexists; split; tea.
   all: try (eapply nftyToNty; econstructor; tea; fail).
 Qed.
 
-Lemma emptyNtyInv `(nty Γ tEmpty Nf s ⇓) : Nf = tEmpty.
+Lemma emptyNtyInv `(Γ ⊢ tEmpty ⇓ Nf # s) : Nf = tEmpty.
 Proof.
   dependent destruction H.
   repeat (dependent destruction H).
   dependent destruction H0 > [reflexivity| dependent destruction H0].
 Qed.
 
-Lemma natNtyInv `(nty Γ tNat Nf s ⇓) : Nf = tNat.
+Lemma natNtyInv `(Γ ⊢ tNat ⇓ Nf # s) : Nf = tNat.
 Proof.
   dependent destruction H.
   repeat (dependent destruction H).
   dependent destruction H0 > [reflexivity| dependent destruction H0].
 Qed.
 
-Lemma uNtyInv `(nty Γ (tU s') Nf s ⇓) : Nf = tU s'.
+Lemma uNtyInv `(Γ ⊢ (tU s') ⇓ Nf # s) : Nf = tU s'.
 Proof.
   dependent destruction H.
   repeat (dependent destruction H).
   dependent destruction H0 > [reflexivity| dependent destruction H0].
 Qed.
 
-Lemma neNftyInv `(h : nfty Γ A Nf s ⇓) `(wh : whne Γ A ⇓) : ne Γ A Nf (tU s) sType ⇓.
+Lemma neNftyInv `(h : Γ ⊢wh A ⇓ Nf # s) `(wh : whne Γ A ⇓) : Γ ⊢ A ⇓ne Nf ⦂ (tU s) # sType.
 Proof.
   dependent destruction h; tea; dependent destruction wh.
 Qed.
@@ -785,11 +786,11 @@ Lemma Det `(h : j⇓) : match j return Set with
     forall `(Γ ⊢ t ↝* v) `(whnf Γ v ⇓), Γ ⊢ u ↝* v
   | rty Γ A B s => forall `(Γ ⊢ A ↝* B' # s'), B' = B (*/\ s = s'*)
   | rtm Γ t u A s => forall `(Γ ⊢ t ↝* u' ⦂ A' # s'), u' = u
-  | nty Γ A Nf s => forall `(nty Γ A Nf' s ⇓), Nf = Nf'
-  | ntm Γ t nf A Nf s => forall `(ntm Γ t nf' A Nf' s ⇓), nf = nf' /\ Nf = Nf'
-  | nfty Γ A Nf s => forall `(nfty Γ A Nf' s ⇓), Nf = Nf'
-  | nftm Γ t nf A Nf s => forall `(nftm Γ t nf' A Nf' s ⇓), nf = nf' /\ Nf = Nf'
-  | ne Γ t n A s => forall `(ne Γ t n' A s ⇓), n = n'
+  | nty Γ A Nf s => forall `(Γ ⊢ A ⇓ Nf' # s), Nf = Nf'
+  | ntm Γ t nf A Nf s => forall `(Γ ⊢ t ⇓ nf' ⦂ A ⇓ Nf' # s), nf = nf' /\ Nf = Nf'
+  | nfty Γ A Nf s => forall `(Γ ⊢wh A ⇓ Nf' # s), Nf = Nf'
+  | nftm Γ t nf A Nf s => forall `(Γ ⊢wh t ⇓ nf' ⦂ A ⇓ Nf' # s), nf = nf' /\ Nf = Nf'
+  | ne Γ t n A s => forall `(Γ ⊢ t ⇓ne n' ⦂ A # s), n = n'
   | whnf Γ t => (forall `(Γ ⊢ t ↝ u), False) × forall `(Γ ⊢ t ↝* u), t = u
   | whne Γ t => (forall `(Γ ⊢ t ↝ u), False) × forall `(Γ ⊢ t ↝* u), t = u
   end.
@@ -860,8 +861,9 @@ Proof.
     forward IHh4 3; tea; destruct IHh4; subst; eauto.
   - forward IHh 2; tea.
     destruct (decideSProp s) as [e|e].
-    + forward H 1; eauto; destruct H; forward H2 1; eauto; destruct H2; now subst.
-    + forward H3 1; eauto; forward H1 3; eauto; now subst.
+    + forward H 1; eauto; destruct H.
+      forward H3 1; eauto; destruct H3; now subst.
+    + forward H4 1; eauto; forward H1 3; eauto; now subst.
   - forward IHh1 2; tea.
     forward IHh2 2; tea.
     forward IHh3 3; tea; destruct IHh3.
@@ -941,10 +943,10 @@ Proof.
   - intros ? wh; dependent destruction wh.
     1: dependent destruction H.
     all: dependent destruction H.
-    all: Control.enter (fun () => repeat lazy_match! goal with | [ h : nty _ _ _ _ ⇓ |- _] => dependent destruction $h end).
+    all: Control.enter (fun () => repeat lazy_match! goal with | [ h : _ ⊢ _ ⇓ _ # _ |- _] => dependent destruction $h end).
     all: Control.enter (fun () => repeat lazy_match! goal with | [ h : _ ⊢ _ ↝* _ # _ |- _] => dependent destruction $h end).
     all: Control.enter (fun () => forward IHh3 2; tea; forward IHh4 2; tea; subst).
-    all: Control.enter (fun () => repeat lazy_match! goal with | [ h : nfty _ _ _ _ ⇓ |- _] => eapply neNftyInv in $h ; tea end).
+    all: Control.enter (fun () => repeat lazy_match! goal with | [ h : _ ⊢wh _ ⇓ _ # _ |- _] => eapply neNftyInv in $h ; tea end).
     all: Control.enter (fun () => forward IHh1 2; tea; forward IHh2 2; tea; subst; eauto).
   - intros ? red; dependent destruction red; eauto; dependent destruction h.
   - intros ? red; dependent destruction red; eauto; dependent destruction h.
@@ -958,7 +960,7 @@ Proof.
     forward IHh1 2; tea; forward IHh2 2 ; tea; subst; eauto.
 Qed.
 
-Lemma ntyToNfty `(red : Γ ⊢ A ↝* A' # s) `(h : nty Γ A Nf s ⇓) : nfty Γ A' Nf s ⇓.
+Lemma ntyToNfty `(red : Γ ⊢ A ↝* A' # s) `(h : Γ ⊢ A ⇓ Nf # s) : Γ ⊢wh A' ⇓ Nf # s.
 Proof.
   dependent destruction h.
   destruct (Det red _ _ h1).
@@ -1005,8 +1007,8 @@ Qed.
 
 Lemma ToBig `(H : j ⇓) : match j with
   | rtm Γ t u (tU s) _ => Γ ⊢ t ↝* u # s
-  | ntm Γ t nf (tU s) _ _ => nty Γ t nf s ⇓
-  | nftm Γ t nf (tU s) _ _ => nfty Γ t nf s ⇓
+  | ntm Γ t nf (tU s) _ _ => Γ ⊢ t ⇓ nf # s
+  | nftm Γ t nf (tU s) _ _ => Γ ⊢wh t ⇓ nf # s
   | _ => unit
   end.
 Proof.
@@ -1032,11 +1034,11 @@ Proof.
 Qed.
 
 Lemma toConv `(h: j ⇓) : match j with
-| nfty Γ A Nf s => forall `(nfty Γ A' Nf s ⇓), decl (Γ ⊢ A ≡ A' # s)
-| nty Γ A Nf s => forall `(nty Γ A' Nf s ⇓), decl (Γ ⊢ A ≡ A' # s)
-| nftm Γ t nf A Nf s => forall `(nftm Γ t' nf A' Nf s ⇓), decl (Γ ⊢ t ≡ t' ⦂ A # s) × ⟦Γ ⊢ A ≡ A' # s⟧
-| ntm Γ t nf A Nf s => forall `(ntm Γ t' nf A' Nf s ⇓), decl (Γ ⊢ t ≡ t' ⦂ A # s) × ⟦Γ ⊢ A ≡ A' # s⟧
-| ne Γ t nen A s => forall `(ne Γ t' nen A' s ⇓), decl (Γ ⊢ t ≡ t' ⦂ A # s)
+| nfty Γ A Nf s => forall `(Γ ⊢wh A' ⇓ Nf # s), ⟦Γ ⊢ A ≡ A' # s⟧
+| nty Γ A Nf s => forall `(Γ ⊢ A' ⇓ Nf # s), ⟦Γ ⊢ A ≡ A' # s⟧
+| nftm Γ t nf A Nf s => forall `(Γ ⊢wh t' ⇓ nf ⦂ A' ⇓ Nf # s), ⟦Γ ⊢ t ≡ t' ⦂ A # s⟧ × ⟦Γ ⊢ A ≡ A' # s⟧
+| ntm Γ t nf A Nf s => forall `(Γ ⊢ t' ⇓ nf ⦂ A' ⇓ Nf # s), ⟦Γ ⊢ t ≡ t' ⦂ A # s⟧ × ⟦Γ ⊢ A ≡ A' # s⟧
+| ne Γ t nen A s => forall `(Γ ⊢ t' ⇓ne nen ⦂ A' # s), ⟦Γ ⊢ t ≡ t' ⦂ A # s⟧
 | _ => unit
 end.
 Proof.
@@ -1179,11 +1181,11 @@ Proof.
     eapply convTmConv > [| sym; tea].
     tmcstr; tea.
     destruct (decideSProp s) as [e|e].
-    + rewrite e in H, H2 |- *.
+    + rewrite e in H, H3 |- *.
       tmcstr.
       1: forward H 1; eauto ; now destruct H.
-      forward H2 1; eauto ; now destruct H2.
-    + forward H3 1; eauto.
+      forward H3 1; eauto ; now destruct H3.
+    + forward H4 1; eauto.
   - intros * h'; dependent destruction h'.
     forward IHh1 2; tea.
     forward IHh2 2; tea.
@@ -1263,7 +1265,7 @@ Proof.
   eapply red, Deep.whNoReds in H; tea; econstructor; eassumption.
 Qed.
 
-Definition correct `(Γ ⊢ A ↝* B # s) : decl (Γ ⊢ A ≡ B # s).
+Definition correct `(Γ ⊢ A ↝* B # s) : ⟦Γ ⊢ A ≡ B # s⟧.
 Proof. dependent destruction H; eassumption. Qed.
 Hint Resolve correct: boundary.
 
@@ -1272,7 +1274,7 @@ Proof.
   eapply (@Deep.Det (rty _ _ _ _)); eassumption.
 Qed.
 
-Lemma wk `(decl (⊢ Δ)) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢ A ↝* B # s) : Δ ⊢ A⟨ρ⟩ ↝* B⟨ρ⟩ # s.
+Lemma wk `(⟦⊢ Δ⟧) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢ A ↝* B # s) : Δ ⊢ A⟨ρ⟩ ↝* B⟨ρ⟩ # s.
 Proof. wk; tea. Qed.
 
 Lemma chctx `(cctx : convctx Δ Γ) `(R : Γ ⊢ A ↝* B # s) : Δ ⊢ A ↝* B # s.
@@ -1303,7 +1305,7 @@ Proof.
   eapply red, Deep.whNoReds in H; tea; econstructor; eassumption.
 Qed.
 
-Definition correct `(Γ ⊢ t ↝* u ⦂ A # s) : decl (Γ ⊢ t ≡ u ⦂ A # s).
+Definition correct `(Γ ⊢ t ↝* u ⦂ A # s) : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧.
 Proof. dependent destruction H; eassumption. Qed.
 Hint Resolve correct: boundary.
 
@@ -1312,13 +1314,13 @@ Proof.
   eapply (@Deep.Det (rtm _ _ _ _ _)); eassumption.
 Qed.
 
-Lemma conv `(R : Γ ⊢ t ↝* u ⦂ A # s) `(decl (Γ ⊢ A ≡ B # s)) :  Γ ⊢ t ↝* u ⦂ B # s.
+Lemma conv `(R : Γ ⊢ t ↝* u ⦂ A # s) `(⟦Γ ⊢ A ≡ B # s⟧) :  Γ ⊢ t ↝* u ⦂ B # s.
 Proof.
   dependent destruction R; econstructor; tea.
   eapply convTmConv; tea.
 Qed.
 
-Lemma wk `(decl (⊢ Δ)) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢ t ↝* u ⦂ A # s) : Δ ⊢ t⟨ρ⟩ ↝* u⟨ρ⟩ ⦂ A⟨ρ⟩ # s.
+Lemma wk `(⟦⊢ Δ⟧) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢ t ↝* u ⦂ A # s) : Δ ⊢ t⟨ρ⟩ ↝* u⟨ρ⟩ ⦂ A⟨ρ⟩ # s.
 Proof. wk; tea. Qed.
 
 Lemma chctx `(cctx : convctx Δ Γ) `(R : Γ ⊢ t ↝* u ⦂ A # s) : Δ ⊢ t ↝* u ⦂ A # s.
@@ -1336,7 +1338,7 @@ End WfRedTm.
 Export(hints, notations) WfRedTm.
 
 Module WfRedTyPrc.
-Definition WfRedTyPrc Γ A B (l : level) s := 
+Definition WfRedTyPrc Γ A B (l : level) s :=
   match l with
   | Small => Γ ⊢ A ↝* B ⦂ tU s # sType
   | Large =>  Γ ⊢ A ↝* B # s
@@ -1357,13 +1359,13 @@ Qed.
 Lemma red `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) : Γ ⊢ A ↝* B.
 Proof. destruct l > [eapply WfRedTm.red| eapply WfRedTy.red]; eassumption. Qed.
 
-Lemma correct `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) : decl (Γ ⊢ A ≡ B # s).
+Lemma correct `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) : ⟦Γ ⊢ A ≡ B # s⟧.
 Proof.
   now (destruct l > [apply convTyEl, WfRedTm.correct|apply WfRedTy.correct]).
 Qed.
 Hint Resolve correct: boundary.
 
-Lemma wk `(decl (⊢ Δ)) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢⟨ l ⟩ A ↝* B # s) : Δ ⊢⟨ l ⟩ A⟨ρ⟩ ↝* B⟨ρ⟩ # s.
+Lemma wk `(⟦⊢ Δ⟧) `(Δ ⊢wk ρ ⦂ Γ) `(R : Γ ⊢⟨ l ⟩ A ↝* B # s) : Δ ⊢⟨ l ⟩ A⟨ρ⟩ ↝* B⟨ρ⟩ # s.
 Proof.
   destruct l; cbn in *.
   1: change (tU s) with (tU s)⟨ρ⟩.
@@ -1389,7 +1391,7 @@ Proof.
   apply Deep.Det in R1; cbn in R1; eauto.
 Qed.
 
-Lemma ntyToNfty `(r : Γ ⊢⟨ l ⟩ A ↝* A' # s) `(h : nty Γ A Nf s ⇓) : nfty Γ A' Nf s ⇓.
+Lemma ntyToNfty `(r : Γ ⊢⟨ l ⟩ A ↝* A' # s) `(h : Γ ⊢ A ⇓ Nf # s) : Γ ⊢wh A' ⇓ Nf # s.
 Proof.
   eapply Deep.ntyToNfty.
   apply (tobig r).
@@ -1418,7 +1420,7 @@ Proof. eapply Deep.whNoRed with (j := Deep.WHNe); tea; eapply Deep.whNe, Whne; t
 Instance: `{relOf tm (Γ ⊢ t ~ne[ n ] u ⦂ A # s)} :=
   fun Γ t n A s u => mkRelOf t u (fun t u => (Γ ⊢ t ~ne[ n ] u ⦂ A # s)).
 
-Lemma Correct `(Hne : Γ ⊢ t ~ne[ n ] u ⦂ A # s) : decl (Γ ⊢ t ≡ u ⦂ A # s).
+Lemma Correct `(Hne : Γ ⊢ t ~ne[ n ] u ⦂ A # s) : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧.
 Proof.
   destruct Hne as [h1 h2].
   exact (Deep.toConv h1 _ _ h2).
@@ -1477,10 +1479,10 @@ Lemma Correct `(h : Γ ⊢ A ⇓[ Nf ] B # s) : ⟦ Γ ⊢ A ≡ B # s ⟧.
 Proof. destruct h as [hA hB]. eapply Deep.toConv in hA. cbn in hA; eauto. Qed.
 Hint Resolve Correct : boundary.
 
-Lemma Whnf `(h : nfty Γ A Nf s ⇓) : whnf Γ A ⇓.
+Lemma Whnf `(h : Γ ⊢wh A ⇓ Nf # s) : whnf Γ A ⇓.
 Proof. now apply Deep.Whnf in h. Qed.
 
-Lemma NoRed `(Hne : nfty Γ A Nf s ⇓) `(Γ ⊢ A ↝ B) : False.
+Lemma NoRed `(Hne : Γ ⊢wh A ⇓ Nf # s) `(Γ ⊢ A ↝ B) : False.
 Proof. eapply Deep.whNoRed with (j := Deep.WHNf) > [| eapply Deep.whNf, Whnf]; tea. Qed.
 
 Lemma ChCtx `(h : Γ ⊢ A ⇓[ Nf ] B # s) `(convctx Δ Γ) : Δ ⊢ A ⇓[ Nf ] B # s.
@@ -1586,12 +1588,12 @@ Proof.
   apply h in h' as []; now apply convTyEl.
 Qed.
 
-Lemma ToBig `(h : Γ ⊢⟨ l ⟩ A ⇓ Nf # s) : nty Γ A Nf s ⇓.
+Lemma ToBig `(h : Γ ⊢⟨ l ⟩ A ⇓ Nf # s) : Γ ⊢ A ⇓ Nf # s.
 Proof.
   destruct l > [eapply Deep.ToBig in h|]; tea.
 Qed.
 
-Definition PiImpredicative `(Γ ⊢⟨l⟩ A ↝* tPi sD Dom Cod # sSProp) `(nty Γ Dom DomNf sD ⇓) `(Γ,, Dom # sD ⊢⟨ l ⟩ Cod ⇓ CodNf # sSProp)
+Definition PiImpredicative `(Γ ⊢⟨l⟩ A ↝* tPi sD Dom Cod # sSProp) `(Γ ⊢ Dom ⇓ DomNf # sD) `(Γ,, Dom # sD ⊢⟨ l ⟩ Cod ⇓ CodNf # sSProp)
   : Γ ⊢⟨ l ⟩ A ⇓ tPi sD DomNf CodNf # sSProp.
 Proof.
   destruct l; econstructor; tea.
@@ -1630,7 +1632,7 @@ Proof.
   + constructor; boundary.
 Qed.
 
-Definition Ne `(h : Γ ⊢⟨l⟩ A ↝* A' # s) `(ne Γ A' neu (tU s) sType ⇓) : `{Γ ⊢⟨ l ⟩ A ⇓ neu # s}.
+Definition Ne `(h : Γ ⊢⟨l⟩ A ↝* A' # s) `(Γ ⊢ A' ⇓ne neu ⦂ (tU s) # sType) : `{Γ ⊢⟨ l ⟩ A ⇓ neu # s}.
 Proof.
   assert (wf := WfRedTyPrc.correct h) ; destruct l; econstructor; tea.
   + apply redUU; boundary.
@@ -1653,8 +1655,8 @@ Qed.
 
 Definition Id `(h : Γ ⊢⟨l⟩ A ↝* tId s ty x y # sSProp)
   `(hty : Γ ⊢⟨l⟩ ty ⇓ Nfty # s)
-  `(hx : ntm Γ x nfx ty Nfty s ⇓)
-  `(hy : ntm Γ y nfy ty Nfty s ⇓)
+  `(hx : Γ ⊢ x ⇓ nfx ⦂ ty ⇓ Nfty # s)
+  `(hy : Γ ⊢ y ⇓ nfy ⦂ ty ⇓ Nfty # s)
   : Γ ⊢⟨l⟩ A ⇓ tId s Nfty nfx nfy # sSProp.
 Proof.
   assert (wf := WfRedTyPrc.correct h) ; destruct l; econstructor; tea.
@@ -1787,7 +1789,7 @@ Lemma AppNe
   `(dnCod : Γ ,, Dom # sD ⊢ Cod ⇓[NfCod] Cod' # s)
   `(dnf : Γ ⊢ f ~ne[nef] f' ⦂ tPi sD Dom Cod # s)
   `(dna : Γ ⊢ a ⇓[nfa] a' ⦂ Dom ⇓[NfDom] Dom' # sD)
-  `(decl (Γ ⊢ R ≡ Cod[a ..] # s))
+  `(⟦Γ ⊢ R ≡ Cod[a ..] # s⟧)
   : Γ ⊢ tApp sD Dom Cod f a ~ne[tApp sD NfDom NfCod nef nfa] tApp sD Dom' Cod' f' a' ⦂ R # s.
 Proof.
   assert (dnDom : Γ ⊢ Dom ⇓[NfDom] Dom' # sD) by boundary.
@@ -1810,7 +1812,7 @@ Lemma NatElimNe
   `(Γ ,, tNat # s ⊢ P ⇓[NfP] P' # sP)
   `(Γ ⊢ hz ⇓[nfhz] hz' ⦂ P[tZero ..] ⇓[NfPz] P'[tZero ..] # sP)
   `(Γ ,, tNat # s ,, P # sP ⊢ hs ⇓[nfhs] hs' ⦂ P[ tSucc (tRel 1) .:s ↑ >>r ↑] ⇓[NfPs] P'[ tSucc (tRel 1) .:s ↑ >>r ↑] # sP)
-  `(decl (Γ ⊢ R ≡ P[n ..] # sP))
+  `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
   : Γ ⊢ tNatElim s P hz hs n ~ne[natElimNf s NfP NfPz NfPs nfhz nfhs nen] tNatElim s P' hz' hs' n' ⦂ R # sP.
 Proof.
   assert (hnn' := NeTm.Correct H).
@@ -1828,7 +1830,7 @@ Lemma EmptyElimNe
   `(notSProp : s <> sSProp)
   `(Γ ⊢ n ~ne[nen] n' ⦂ tEmpty # s)
   `(Γ ,, tEmpty # s ⊢ P ⇓[NfP] P' # sP)
-  `(decl (Γ ⊢ R ≡ P[n ..] # sP))
+  `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
   : Γ ⊢ tEmptyElim s P n ~ne[tEmptyElim s NfP nen] tEmptyElim s P' n' ⦂ R # sP.
 Proof.
   assert (hnn' := NeTm.Correct H).
@@ -1845,7 +1847,7 @@ Lemma EmptyElimNeFromSProp
   `(⟦Γ ⊢ n ⦂ tEmpty # s⟧)
   `(⟦Γ ⊢ n' ⦂ tEmpty # s⟧)
   `(Γ ,, tEmpty # s ⊢ P ⇓[NfP] P' # sP)
-  `(decl (Γ ⊢ R ≡ P[n ..] # sP))
+  `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
   : Γ ⊢ tEmptyElim s P n ~ne[tEmptyElim s NfP (dummyNf tEmpty)] tEmptyElim s P' n' ⦂ R # sP.
 Proof.
   assert (hPP' := NTy.Correct H1).
@@ -1864,7 +1866,7 @@ Qed.
 Lemma WfRedTyPrcPreComp
   `(wfred : Γ ⊢⟨ l ⟩ A ↝* B # s)
   `(red : Γ ⊢ A' ↝* A)
-  `(conv : match l with | Small => decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) | Large => decl (Γ ⊢ A' ≡ A # s) end)
+  `(conv : match l with | Small => ⟦Γ ⊢ A' ≡ A ⦂ tU s # sType⟧ | Large => ⟦Γ ⊢ A' ≡ A # s⟧ end)
   : Γ ⊢⟨ l ⟩ A' ↝* B # s.
 Proof.
   destruct l; dependent destruction wfred.
@@ -1874,7 +1876,7 @@ Qed.
 Lemma WfRedTmPreComp
   `(wfred : Γ ⊢ t ↝* u ⦂ A # s)
   `(red : Γ ⊢ t' ↝* t)
-  `(conv : decl (Γ ⊢ t' ≡ t ⦂ A # s))
+  `(conv : ⟦Γ ⊢ t' ≡ t ⦂ A # s⟧)
   : Γ ⊢ t' ↝* u ⦂ A # s.
 Proof.
   dependent destruction wfred.
@@ -1907,7 +1909,7 @@ Qed.
 Lemma WfRedTyPrcAntiComp
   `(wfred : Γ ⊢⟨ l ⟩ A ↝* B # s)
   `(red : Γ ⊢ A ↝* A')
-  `(conv : match l with | Small => decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) | Large => decl (Γ ⊢ A ≡ A' # s) end)
+  `(conv : match l with | Small => ⟦Γ ⊢ A ≡ A' ⦂ tU s # sType⟧ | Large => ⟦Γ ⊢ A ≡ A' # s⟧ end)
   : Γ ⊢⟨ l ⟩ A' ↝* B # s.
 Proof.
   destruct l; dependent destruction wfred; unshelve econstructor; tea.
@@ -1929,7 +1931,7 @@ Qed.
 Lemma WfRedTmAntiComp
   `(wfred : Γ ⊢ t ↝* u ⦂ A # s)
   `(red : Γ ⊢ t ↝* t')
-  `(conv : decl (Γ ⊢ t ≡ t' ⦂ A # s))
+  `(conv : ⟦Γ ⊢ t ≡ t' ⦂ A # s⟧)
   : Γ ⊢ t' ↝* u ⦂ A # s.
 Proof.
   dependent destruction wfred; unshelve econstructor; tea.
@@ -1969,8 +1971,8 @@ Qed.
 
 Lemma DnTyStable0
   `(red : Γ ⊢ A ↝* A' # s)
-  `(N :  nty Γ A' Nf s ⇓)
-  : nty Γ A Nf s ⇓.
+  `(N :  Γ ⊢ A' ⇓ Nf # s)
+  : Γ ⊢ A ⇓ Nf # s.
 Proof.
   dependent destruction N.
   dependent destruction red.
@@ -1979,8 +1981,8 @@ Qed.
 
 Lemma DnTyAntiStable0
   `(red : Γ ⊢ A ↝* A' # s)
-  `(N :  nty Γ A Nf s ⇓)
-  : nty Γ A' Nf s ⇓.
+  `(N :  Γ ⊢ A ⇓ Nf # s)
+  : Γ ⊢ A' ⇓ Nf # s.
 Proof.
   dependent destruction N.
   dependent destruction red.
@@ -1989,8 +1991,8 @@ Proof.
 Qed.
 
 Lemma redsConvertCong2
-  `(nty Γ A nfA s ⇓)
-  `(nty Γ B nfB s ⇓)
+  `(Γ ⊢ A ⇓ nfA # s)
+  `(Γ ⊢ B ⇓ nfB # s)
   `(nfA = nfB)
   `(whnf Γ A ⇓)
   `(HB : Γ ⊢ B ↝* B' # s):
@@ -2004,8 +2006,8 @@ Proof.
 Qed.
 
 Lemma redsConvertCong'
-  `(dnA : nty Γ A nfA s ⇓)
-  `(nty Γ B nfB s ⇓)
+  `(dnA : Γ ⊢ A ⇓ nfA # s)
+  `(Γ ⊢ B ⇓ nfB # s)
   `(nfA = nfB)
   `(HA : Γ ⊢ A ↝* A' # s)
   `(HB : Γ ⊢ B ↝* B' # s):

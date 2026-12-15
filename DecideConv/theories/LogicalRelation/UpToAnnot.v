@@ -96,7 +96,7 @@ Lemma WfTyRedStable `(H : Γ ⊢ A ~annot B # sType) `(red : Γ ⊢ A ↝* A' # 
   : ∑ B', (Γ ⊢ B ↝* B' # s) × Γ ⊢ A' ~annot B' # sType.
 Proof.
   dependent destruction red.
-  apply Props.boundaries in decl0 as bnd.
+  apply Props.boundaries in H1 as bnd.
   repeat (destruct bnd as (? & bnd)).
   ltac1:(pose proof (RedStable H red1 (Deep.whNf red2)) as (B' & ured & wh' & annot)).
   dependent destruction wh'.
@@ -111,7 +111,7 @@ Lemma WfTmRedStable `(H : Γ ⊢ t ~annot u # s) `(red : Γ ⊢ t ↝* t' ⦂ A 
   : ∑ u', (Γ ⊢ u ↝* u' ⦂ A # s) × Γ ⊢ t' ~annot u' # s.
 Proof.
   dependent destruction red.
-  apply Props.boundaries in decl0 as bnd.
+  apply Props.boundaries in H1 as bnd.
   repeat (destruct bnd as (? & bnd)).
   ltac1:(pose proof (RedStable H red1 (Deep.whNf red2)) as (u' & ured & wh' & annot)).
   dependent destruction wh'.

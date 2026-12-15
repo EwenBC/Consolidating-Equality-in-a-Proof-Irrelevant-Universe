@@ -18,11 +18,16 @@ Reserved Notation "Γ ⊢ n ~ne[ neu ] n' ⦂ A" (at level 80, A at level 40).
 
 Reserved Notation "A ⇓" (at level 95).
 
-Reserved Notation "t ⇓ A" (at level 95, A at level 40).
+Reserved Notation "Γ ⊢ t ↝ u" (u at level 50).
+Reserved Notation "Γ ⊢ t ↝* u" (u at level 40).
+Reserved Notation "Γ ⊢ A ⇓ Nf # s" (at level 80, A, Nf at level 40).
+Reserved Notation "Γ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s" (at level 80, t, nf, A, Nf at level 40).
+Reserved Notation "Γ ⊢ t ⇓ne n ⦂ A # s" (at level 80, t, n, A at level 40).
+Reserved Notation "Γ ⊢wh A ⇓ Nf # s" (at level 80, A, Nf at level 40).
+Reserved Notation "Γ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s" (at level 80, t, nf, A, Nf at level 40).
 
-Reserved Notation "Γ ⊢ A ⇓ B # s" (at level 80, A, B at level 40).
+
 Reserved Notation "Γ ⊢ A ⇓[ Nf ] B # s" (at level 80, A, B at level 40).
-
 Reserved Notation "Γ ⊢ t ⇓[ nf ] u ⦂ A ≡ B # s"  (at level 80, t, A, B at level 40).
 Reserved Notation "Γ ⊢ t ⇓[ nf ] u ⦂ A ⇓[ Nf ] B # s"  (at level 80, t, A, B at level 40).
 
