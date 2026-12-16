@@ -2,13 +2,11 @@ From MetaMLTT Require Import Prelude Syntax Context Paranoiac Renaming Weakening
   UnaryNormalization LogicalRelation FundamentalLemma.
 From MetaMLTT.LogicalRelation Require Import Telescope ReifyReflect Irrelevance.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import UntypedNotations.
 Import Props.Introductions.
 
 Corollary ToRed
-  `(H : decl j)
+  `(H : ⟦j⟧)
   : match j return Type@{SetPlusTwo} with
   | ⊢ Γ => unit
   | Γ ⊢ A # s => Γ ⊩⟨ Large ⟩ A ≡ A # s
@@ -58,8 +56,8 @@ Proof.
 Qed.
 
 Theorem Coherence
-  `(sPropCoh : decl (ε ⊢ t ⦂ tEmpty # sSProp) -> False)
-  `(H : decl (ε ⊢ t ⦂ tEmpty # s))
+  `(sPropCoh : ⟦ε ⊢ t ⦂ tEmpty # sSProp⟧ -> False)
+  `(H : ⟦ε ⊢ t ⦂ tEmpty # s⟧)
   : False.
 Proof.
   apply ToRed in H as (RAA & Rtt).
@@ -72,7 +70,7 @@ Qed. *)
 
 (* ** Normalization *)
 
-Lemma DeclToDn `(H : decl j) : match j with
+Lemma DeclToDn `(H : ⟦j⟧) : match j with
 | ⊢ Γ => unit
 | Γ ⊢ A # s => ∑ Nf, nty Γ A Nf s ⇓
 | Γ ⊢ A ≡ B # s => ∑ Nf, Γ ⊢ A ⇓[ Nf ] B # s
@@ -93,7 +91,7 @@ Qed.
 
 (* ** Characterization of conversion between neutrals *)
 
-Lemma DeclTyToNe `(H : decl (Γ ⊢ A ≡ B # s))
+Lemma DeclTyToNe `(H : ⟦Γ ⊢ A ≡ B # s⟧)
   `(whA : whne Γ A ⇓)
   `(whB : whnf Γ B ⇓)
   : ∑ neu, Γ ⊢ A ~ne[ neu ] B ⦂ tU s # sType.
@@ -112,7 +110,7 @@ Proof.
 Qed.
 
 Lemma DeclTmToNe
-  `(H : decl (Γ ⊢ t ≡ u ⦂ A # s))
+  `(H : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧)
   `(notSProp : s = sSProp -> False)
   `(Anored : whnf Γ A ⇓)
   `(Apos : posTyb A)
@@ -150,8 +148,8 @@ Inductive conv_inv_data Γ : sort -> tm -> tm -> Set :=
   : conv_inv_data Γ s tEmpty tEmpty
 
 | Inv_Pi
-  `(DomConv : decl (Γ ⊢ Dom ≡ Dom' # sD))
-  `(CodConv : decl (Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s))
+  `(DomConv : ⟦Γ ⊢ Dom ≡ Dom' # sD⟧)
+  `(CodConv : ⟦Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s⟧)
   : conv_inv_data Γ s (tPi sD Dom Cod) (tPi sD Dom' Cod')
 
 | Inv_IdType
@@ -172,7 +170,7 @@ Inductive conv_inv_data Γ : sort -> tm -> tm -> Set :=
   `(areNe : Γ ⊢ A ~ne[ neu ] B ⦂ tU s # sType)
   : conv_inv_data Γ s A B.
 
-Lemma conv_inv `(H : decl (Γ ⊢ A ≡ B # s)) `(Anored : whnf Γ A ⇓) (Bnored : whnf Γ B ⇓)
+Lemma conv_inv `(H : ⟦Γ ⊢ A ≡ B # s⟧) `(Anored : whnf Γ A ⇓) (Bnored : whnf Γ B ⇓)
   : conv_inv_data Γ s A B.
 Proof.
   apply DeclToDn in H. cbn in H.
@@ -204,17 +202,17 @@ Qed.
 (* We first derive inversion lemmas for each typing forms *)
 
 Corollary Pi_inj
-  `(H : decl (Γ ⊢ tPi sD Dom Cod ≡ tPi sD' Dom' Cod' # s))
-  : sD' = sD × decl (Γ ⊢ Dom ≡ Dom' # sD) × decl (Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s).
+  `(H : ⟦Γ ⊢ tPi sD Dom Cod ≡ tPi sD' Dom' Cod' # s⟧)
+  : sD' = sD × ⟦Γ ⊢ Dom ≡ Dom' # sD⟧ × ⟦Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s⟧.
 Proof.
   eapply conv_inv in H > [|constructor..].
   inversion H > [|inversion areNe]; subst; now split.
 Qed.
 
 Lemma lam_inversion
-  `(H1 : decl (Γ ⊢ tLam t ⦂ A # s))
-  `(H2 : decl (Γ ⊢ A ≡ tPi sD Dom Cod # s))
-  : decl (Γ ,, Dom # sD ⊢ t ⦂ Cod # s).
+  `(H1 : ⟦Γ ⊢ tLam t ⦂ A # s⟧)
+  `(H2 : ⟦Γ ⊢ A ≡ tPi sD Dom Cod # s⟧)
+  : ⟦Γ ,, Dom # sD ⊢ t ⦂ Cod # s⟧.
 Proof.
   revert Dom Cod H2.
   dependent induction H1; intros Dom Cod H2.
@@ -225,13 +223,13 @@ Proof.
   - eapply IHderivation3. trans; eassumption.
 Qed.
 
-Lemma natElim_inversion `(H : decl (Γ ⊢ tNatElim s P hz hs t ⦂ A # sP))
+Lemma natElim_inversion `(H : ⟦Γ ⊢ tNatElim s P hz hs t ⦂ A # sP⟧)
   : (allowed_elimination elimkind.General s sP) ×
     (⟦ Γ ⊢ t ⦂ tNat # s ⟧) ×
     (⟦ Γ ,, tNat # s ⊢ P # sP ⟧) ×
     (⟦ Γ ⊢ hz ⦂ P[tZero ..] # sP ⟧) ×
     (⟦ Γ ,, tNat # s ,, P # sP ⊢ hs ⦂ P[tSucc (tRel 1) .: rscomp (↑ >>r ↑) sid] # sP ⟧) ×
-    (decl (Γ ⊢ A ≡ P[t ..] # sP)).
+    (⟦Γ ⊢ A ≡ P[t ..] # sP⟧).
 Proof.
   dependent induction H; subst.
   - repeat split; try assumption.
@@ -242,19 +240,19 @@ Proof.
     trans > [sym|]; eassumption.
 Qed.
 
-Lemma succ_inversion `(H : decl (Γ ⊢ tSucc n ⦂ A # s))
-  : decl (Γ ⊢ n ⦂ tNat # s).
+Lemma succ_inversion `(H : ⟦Γ ⊢ tSucc n ⦂ A # s⟧)
+  : ⟦Γ ⊢ n ⦂ tNat # s⟧.
 Proof.
   dependent induction H.
   - assumption.
   - assumption.
 Qed.
 
-Lemma emptyElim_inversion `(H : decl (Γ ⊢ tEmptyElim s P t ⦂ A # sP))
+Lemma emptyElim_inversion `(H : ⟦Γ ⊢ tEmptyElim s P t ⦂ A # sP⟧)
   : (allowed_elimination elimkind.Explosion s sP) ×
     (⟦ Γ ⊢ t ⦂ tEmpty # s⟧) ×
     (⟦ Γ ,, tEmpty # s ⊢ P # sP ⟧) ×
-    (decl (Γ ⊢ A ≡ P[t ..] # sP)).
+    (⟦Γ ⊢ A ≡ P[t ..] # sP⟧).
 Proof.
   dependent induction H; subst.
   - repeat split; try assumption.
@@ -312,11 +310,11 @@ Qed.
 
 
 Lemma SR `(red : Γ ⊢ t ↝ u)
-  : (forall `(H' : decl (Γ ⊢ t ⦂ A # s)), (decl (Γ ⊢ t ≡ u ⦂ A # s))).
+  : (forall `(H' : ⟦Γ ⊢ t ⦂ A # s⟧), (⟦Γ ⊢ t ≡ u ⦂ A # s⟧)).
 Proof.
   dependent induction red; intros.
   - apply app_inversion in H' as (? & ? & ? & ? & ?).
-    assert (decl (Γ ⊢ tPi sDom Dom Cod # s )) as Piwf.
+    assert (⟦Γ ⊢ tPi sDom Dom Cod # s ⟧) as Piwf.
     { eauto with boundary. }
     apply pi_inversion in Piwf as (Domwf & Codwf).
     eapply convTmConv > [|eassumption].

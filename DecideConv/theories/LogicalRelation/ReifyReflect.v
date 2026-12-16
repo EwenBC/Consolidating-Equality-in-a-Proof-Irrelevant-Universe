@@ -1,7 +1,5 @@
 From MetaMLTT Require Import Prelude Syntax Renaming Weakening Paranoiac UnaryNormalization LogicalRelation Context.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import UntypedNotations.
 Import Props.Introductions.
 
@@ -10,7 +8,7 @@ Proof.
   eapply WfRedTm.refl > [eapply NeTm.Correct in H; boundary|constructor; eapply NeTm.Whne; tea].
 Qed.
 
-Lemma WfRedTmChChk `(H : Γ ⊢ a ↝* b ⦂ A # s) `(decl (Γ ⊢ A ≡ B # s))
+Lemma WfRedTmChChk `(H : Γ ⊢ a ↝* b ⦂ A # s) `(⟦Γ ⊢ A ≡ B # s⟧)
   : Γ ⊢ a ↝* b ⦂ B # s.
 Proof.
   dependent destruction H.
@@ -254,13 +252,13 @@ Proof.
       all: eapply WfRedTyPrc.correct; tea.
   - ltac1:(pose proof (X Γ wf rid) as [DomNf  DomNfIh reifyDom reflectDom]; try assumption).
     ssimpl in DomNfIh.
-    assert (decl (Γ ⊢ Dom ≡ Dom' # sD)) as DomDom' by boundary.
-    assert (decl (⊢ Γ ,, Dom # sD)) as extctxwf by (eauto with typing boundary).
+    assert (⟦Γ ⊢ Dom ≡ Dom' # sD⟧) as DomDom' by boundary.
+    assert (⟦⊢ Γ ,, Dom # sD⟧) as extctxwf by (eauto with typing boundary).
     assert (varred := preReflectVar0 (X _ extctxwf rshift _) eq_refl).
     ltac1:(pose proof (X0 _ extctxwf rshift _ (tRel 0) (tRel 0) varred) as [CodNf CodNfIh reifyCod reflectCod]).
     ssimpl in CodNfIh.
-    assert (decl (Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s)) as CodWf by boundary.
-    assert (decl (Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom' Cod' # s)) as Piwf by (now tmcstr).
+    assert (⟦Γ ,, Dom # sD ⊢ Cod ≡ Cod' # s⟧) as CodWf by boundary.
+    assert (⟦Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom' Cod' # s⟧) as Piwf by (now tmcstr).
     exists (tPi sD DomNf CodNf).
     + eapply NTyPrc.Pi; tea.
     + intros ?? []%LR_Pi_R.
@@ -289,7 +287,7 @@ Proof.
       1:{ eapply NeTmWfRedTm. sym. eapply NeTm.Conv; eassumption. }
       intros ? wf' ???? raa'.
       destruct (X _ wf' ρ _) as [ ? DomNfIh'  reifyDom' reflectDom'].
-      assert (decl (⊢ Δ ,, Dom⟨ρ⟩ # sD)) as extwf'.
+      assert (⟦⊢ Δ ,, Dom⟨ρ⟩ # sD⟧) as extwf'.
       { tmcstr. eapply Props.Boundaries.ConvTy_WfTy_l.
         ren > [eassumption| ..] > [assumption|typeclasses eauto]. }
       assert (varred' := preReflectVar0 (X _ extwf' (↑ >>r ρ) _) ltac2:(now ssimpl)).
@@ -383,7 +381,7 @@ Proof.
   eexists; exact (NTyPrc.ToBig (NfCorrect (reifyReflect H))).
 Qed.
 
-Corollary LRToDecl `(H : Γ ⊩⟨ l ⟩ A ≡ B # s) : decl (Γ ⊢ A ≡ B # s).
+Corollary LRToDecl `(H : Γ ⊩⟨ l ⟩ A ≡ B # s) : ⟦Γ ⊢ A ≡ B # s⟧.
 Proof. eapply LRToDnTy in H; destruct H; boundary. Qed.
 
 Corollary Reify `(r : Γ ⊩⟨ l ⟩ A ≡ B # s) `( Γ ⊩⟨ l ⟩ a ≡ b ⦂ A ≡ B # s ⫽ r) : ∑ Nf nf, Γ ⊢ a ⇓[ nf ] b ⦂ A ⇓[Nf] B # s.
@@ -394,7 +392,7 @@ Proof.
 Qed.
 
 Corollary LR_RToDecl `(r : Γ ⊩⟨ l ⟩ A ≡ B # s) `(H : Γ ⊩⟨ l ⟩ a ≡ b ⦂ A ≡ B # s ⫽ r) :
-  decl (Γ ⊢ a ≡ b ⦂ A # s).
+  ⟦Γ ⊢ a ≡ b ⦂ A # s⟧.
 Proof. eapply Reify in H; destruct H as (? & ? & ?); boundary. Qed.
 
 Corollary Reflect `(r : Γ ⊩⟨ l ⟩ A ≡ B # s) `(Γ ⊢ a ~ne[ neu ] b ⦂ A # s) :
@@ -433,10 +431,10 @@ Qed.
 
 Section InstantiatePoly.
   Context {Γ}
-  `(DomRed : ∀ `(decl (⊢ x)) `(wfρ : x ⊢wk x1 ⦂ Γ), LR l x sD Dom ⟨ x1 ⟩ Dom' ⟨ x1 ⟩)
-  `(CodRed : ∀ `(x0 : decl (⊢ x)) `(wfρ : x ⊢wk x1 ⦂ Γ) (x2 x3 : tm), LR_R (DomRed x0 wfρ) x2 x3 -> LR l x s Cod [x2 .: rscomp x1 sid] Cod' [x3 .: rscomp x1 sid]).
+  `(DomRed : ∀ `(⟦⊢ x⟧) `(wfρ : x ⊢wk x1 ⦂ Γ), LR l x sD Dom ⟨ x1 ⟩ Dom' ⟨ x1 ⟩)
+  `(CodRed : ∀ `(x0 : ⟦⊢ x⟧) `(wfρ : x ⊢wk x1 ⦂ Γ) (x2 x3 : tm), LR_R (DomRed x0 wfρ) x2 x3 -> LR l x s Cod [x2 .: rscomp x1 sid] Cod' [x3 .: rscomp x1 sid]).
 
-Lemma instantiate_poly `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+Lemma instantiate_poly `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
   : ∑ (R1 : LR l Δ sD Dom⟨ρ⟩ Dom'⟨ρ⟩), LR l (Δ ,, Dom⟨ρ⟩ # sD) s Cod⟨up_ren ρ⟩ Cod'⟨up_ren ρ⟩.
 Proof.
   eassert _ as R1.
@@ -444,7 +442,7 @@ Proof.
 
   apply LRToDecl in R1 as DomConv.
 
-  assert (decl (⊢ Δ ,, Dom⟨ρ⟩ # sD)) as extwf.
+  assert (⟦⊢ Δ ,, Dom⟨ρ⟩ # sD⟧) as extwf.
   { constructor > [assumption|]. eapply (@Props.boundaries ConvTy). eassumption. }
 
   eassert _ as R2.

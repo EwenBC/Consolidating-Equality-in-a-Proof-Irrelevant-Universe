@@ -5,7 +5,7 @@ Import UntypedNotations.
 Import Props.Introductions.
 
 Lemma NatRed s
-  `(decl (⊢ Γ))
+  `(⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tNat ≡ tNat # s.
 Proof.
   eapply LR_Nat; econstructor > [reflexivity | constructor|].
@@ -13,7 +13,7 @@ Proof.
 Qed.
 
 Lemma ZeroRed s
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tZero ≡ tZero ⦂ tNat ≡ tNat # s ⫽ NatRed s wf.
 Proof.
   lr_easy_invert '(NatRed s wf).
@@ -25,7 +25,7 @@ Proof.
 Qed.
 
 Lemma SuccRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(Γ ⊩⟨ Large ⟩ t ≡ t' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf)
   : Γ ⊩⟨ Large ⟩ tSucc t ≡ tSucc t' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf.
 Proof.
@@ -39,13 +39,13 @@ Qed.
 
 
 Lemma NatElimRed {s}
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(allowed_elimination elimkind.General s sP)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf),
       Δ ⊩⟨ Large ⟩ P[rscomp (up_ren ρ) n ..] ≡ P'[rscomp (up_ren ρ) n' ..] # sP)
   `(Rz : Γ ⊩⟨ Large ⟩ hz ≡ hz' ⦂ P[rscomp (up_ren rid) tZero ..] ≡ P'[rscomp (up_ren rid) tZero ..] # sP ⫽ RP wf0 _ (ZeroRed s wf0))
-  `(Rs : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(Rs : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(r  : Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf)
     `(r' : Δ ⊩⟨ Large ⟩ t ≡ t' ⦂ _ ≡ _ # sP ⫽ RP wf wfρ r),
     Δ ⊩⟨ Large ⟩ hs [t  .: (n  .: rscomp ρ sid)] ≡ hs'[t' .: (n' .: rscomp ρ sid)] ⦂ _ ≡ _ # sP ⫽ RP wf wfρ (SuccRed wf r))
@@ -60,7 +60,7 @@ Proof.
   assert (UU := LR_easy_invert U). destruct UU as (lred & rred & eq).
   subst U.
 
-  assert (decl (⊢ Γ ,, tNat # s)) as extwf.
+  assert (⟦⊢ Γ ,, tNat # s⟧) as extwf.
   { eauto with typing. }
 
   eassert _ as PDnTy.
@@ -74,10 +74,10 @@ Proof.
 
   apply convTySym in Pconv as Pconvsym.
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P # sP)) as extextwf.
+  assert (⟦⊢ Γ ,, tNat # s ,, P # sP⟧) as extextwf.
   { eauto with typing boundary. }
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P' # sP)) as extextwfsym.
+  assert (⟦⊢ Γ ,, tNat # s ,, P' # sP⟧) as extextwfsym.
  { eauto with typing boundary. }
 
   eassert _ as hzDnTm.
@@ -221,21 +221,21 @@ Proof.
 Qed.
 
 Lemma NatElimZeroRed
-  `(wf : decl (⊢ Γ)) {s}
+  `(wf : ⟦⊢ Γ⟧) {s}
   `(ae : allowed_elimination elimkind.General s sP)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf),
       Δ ⊩⟨ Large ⟩ P[rscomp (up_ren ρ) n ..] ≡ P'[rscomp (up_ren ρ) n' ..] # sP)
   `(Rz : Γ ⊩⟨ Large ⟩ hz ≡ hz' ⦂ P[rscomp (up_ren rid) tZero ..] ≡ P'[rscomp (up_ren rid) tZero ..]
       # sP ⫽ RP wf0 _ (ZeroRed s wf0))
-  `(Rs : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(Rs : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(r  : Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf)
     `(r' : Δ ⊩⟨ Large ⟩ t ≡ t' ⦂ _ ≡ _ # sP ⫽ RP wf wfρ r),
     Δ ⊩⟨ Large ⟩ hs [t  .: (n  .: rscomp ρ sid)] ≡ hs'[t' .: (n' .: rscomp ρ sid)] ⦂ _ ≡ _ # sP ⫽ RP wf wfρ (SuccRed wf r))
   : ∑ (R : Γ ⊩⟨ Large ⟩ P[tZero ..] ≡ P'[tZero ..] # sP),
       Γ ⊩⟨ Large ⟩ tNatElim s P hz hs tZero ≡ hz' ⦂ _ ≡ _ # sP ⫽ R.
 Proof.
-  assert (decl (⊢ Γ ,, tNat # s)) as extwf.
+  assert (⟦⊢ Γ ,, tNat # s⟧) as extwf.
   { eauto with typing. }
 
   eassert _ as PDnTy.
@@ -249,10 +249,10 @@ Proof.
   assert (Pconvsym := Pconv).
   sym in Pconv.
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P # sP)) as extextwf.
+  assert (⟦⊢ Γ ,, tNat # s ,, P # sP⟧) as extextwf.
   { eauto with typing boundary. }
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P' # sP)) as extextwfsym.
+  assert (⟦⊢ Γ ,, tNat # s ,, P' # sP⟧) as extextwfsym.
   { eauto with typing boundary. }
 
   eassert _ as hzDnTm.
@@ -291,13 +291,13 @@ Proof.
 Qed.
 
 Lemma NatElimSuccRed
-  `(wf : decl (⊢ Γ)) {s}
+  `(wf : ⟦⊢ Γ⟧) {s}
   `(ae : allowed_elimination elimkind.General s sP)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf),
       Δ ⊩⟨ Large ⟩ P[rscomp (up_ren ρ) n ..] ≡ P'[rscomp (up_ren ρ) n' ..] # sP)
   `(Rz : Γ ⊩⟨ Large ⟩ hz ≡ hz' ⦂ P[rscomp (up_ren rid) tZero ..] ≡ P'[rscomp (up_ren rid) tZero ..] # sP ⫽ RP wf0 _ (ZeroRed s wf0))
-  `(Rs : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(Rs : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(r  : Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tNat ≡ tNat # s ⫽ NatRed s wf)
     `(r' : Δ ⊩⟨ Large ⟩ t ≡ t' ⦂ _ ≡ _ # sP ⫽ RP wf wfρ r),
     Δ ⊩⟨ Large ⟩ hs [t  .: (n  .: rscomp ρ sid)] ≡ hs'[t' .: (n' .: rscomp ρ sid)] ⦂ _ ≡ _ # sP ⫽ RP wf wfρ (SuccRed wf r))
@@ -305,7 +305,7 @@ Lemma NatElimSuccRed
   : ∑ (R : Γ ⊩⟨ Large ⟩ P[(tSucc n) ..] ≡ P'[(tSucc n') ..] # sP),
       Γ ⊩⟨ Large ⟩ tNatElim s P hz hs (tSucc n) ≡ hs'[tNatElim s P' hz' hs' n' .: n' ..] ⦂ _ ≡ _ # sP ⫽ R.
 Proof.
-  assert (decl (⊢ Γ ,, tNat # s)) as extwf.
+  assert (⟦⊢ Γ ,, tNat # s⟧) as extwf.
   { eauto with typing. }
 
   eassert _ as PDnTy.
@@ -319,10 +319,10 @@ Proof.
   assert (Pconvsym := Pconv).
   sym in Pconv.
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P # sP)) as extextwf.
+  assert (⟦⊢ Γ ,, tNat # s ,, P # sP⟧) as extextwf.
   { eauto with typing boundary. }
 
-  assert (decl (⊢ Γ ,, tNat # s ,, P' # sP)) as extextwfsym.
+  assert (⟦⊢ Γ ,, tNat # s ,, P' # sP⟧) as extextwfsym.
   { eauto with typing boundary. }
 
   eassert _ as hzDnTm.

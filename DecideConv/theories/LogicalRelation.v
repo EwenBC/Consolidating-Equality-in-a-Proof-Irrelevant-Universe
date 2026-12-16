@@ -7,8 +7,6 @@ Import Props.Introductions.
 Reserved Notation "Γ ⊩⟨ l ⟩ A ≡ B # s" (at level 80, A, B at level 40).
 Reserved Notation "Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ R" (at level 80, t, A, B at level 40).
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Notation "R ⇔ S" := ((R -> S) × (S -> R)) (at level 95).
 
 Inductive RelAtEmpty Γ s t u :=
@@ -20,8 +18,8 @@ Inductive RelAtEmpty Γ s t u :=
 
 | AtEmptyIrrel
   `(irrelsort : s = sSProp)
-  `(typel : decl (Γ ⊢ t ⦂ tEmpty # s))
-  `(typer : decl (Γ ⊢ u ⦂ tEmpty # s)).
+  `(typel : ⟦Γ ⊢ t ⦂ tEmpty # s⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ tEmpty # s⟧).
 
 Inductive RelAtNat Γ s t u :=
 | AtNatZero
@@ -43,20 +41,20 @@ Inductive RelAtNat Γ s t u :=
 
 | AtNatIrrel
   `(irrelsort : s = sSProp)
-  `(typel : decl (Γ ⊢ t ⦂ tNat # s))
-  `(typer : decl (Γ ⊢ u ⦂ tNat # s)).
+  `(typel : ⟦Γ ⊢ t ⦂ tNat # s⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ tNat # s⟧).
 
 Inductive RelAtPi (Γ : context) sD s
   Dom Cod Dom' Cod'
   RDomDom'
-  (RCodCod' : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' Δ wf ρ wfρ a a'), tm -> tm -> Type)
+  (RCodCod' : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' Δ wf ρ wfρ a a'), tm -> tm -> Type)
   t u
   :=
 | AtPiApp
   `(relsort : s = sSProp -> False)
   `(redl : Γ ⊢ t ↝* f ⦂ tPi sD Dom Cod # s)
   `(redr : Γ ⊢ u ↝* g ⦂ tPi sD Dom' Cod' # s)
-  `(do_app : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' Δ wf ρ wfρ a a'),
+  `(do_app : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' Δ wf ρ wfρ a a'),
     RCodCod' wf wfρ raa'
     (tApp sD Dom⟨ρ⟩ Cod⟨up_ren ρ⟩ f⟨ρ⟩ a)
     (tApp sD Dom'⟨ρ⟩ Cod'⟨up_ren ρ⟩ g⟨ρ⟩ a')).
@@ -64,18 +62,18 @@ Inductive RelAtPi (Γ : context) sD s
 Inductive RelAtPiImpredicative (Γ : context) sD
   Dom Cod Dom' Cod' t u :=
 | AtPiIrrel
-  `(typel : decl (Γ ⊢ t ⦂ tPi sD Dom Cod # sSProp))
-  `(typer : decl (Γ ⊢ u ⦂ tPi sD Dom' Cod' # sSProp)).
+  `(typel : ⟦Γ ⊢ t ⦂ tPi sD Dom Cod # sSProp⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ tPi sD Dom' Cod' # sSProp⟧).
 
 Inductive RelAtIdType Γ s A B A' B' t u :=
 | AtIdTypeIrrel
-  `(typel : decl (Γ ⊢ t ⦂ tIdType s A B # sSProp))
-  `(typer : decl (Γ ⊢ u ⦂ tIdType s A' B' # sSProp)).
+  `(typel : ⟦Γ ⊢ t ⦂ tIdType s A B # sSProp⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ tIdType s A' B' # sSProp⟧).
 
 Inductive RelAtId Γ s A x y A' x' y' t u :=
 | AtIdIrrel
-  `(typel : decl (Γ ⊢ t ⦂ tId s A x y # sSProp))
-  `(typer : decl (Γ ⊢ u ⦂ tId s A' x' y' # sSProp)).
+  `(typel : ⟦Γ ⊢ t ⦂ tId s A x y # sSProp⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ tId s A' x' y' # sSProp⟧).
 
 Inductive RelAtNe (Γ : context) s A t u :=
 | AtNeNe
@@ -86,8 +84,8 @@ Inductive RelAtNe (Γ : context) s A t u :=
 
 | AtNeIrrel
   `(irrelsort : s = sSProp)
-  `(typel : decl (Γ ⊢ t ⦂ A # s))
-  `(typer : decl (Γ ⊢ u ⦂ A # s)).
+  `(typel : ⟦Γ ⊢ t ⦂ A # s⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ A # s⟧).
 
 Section Rel.
 Set Printing Universes.
@@ -122,11 +120,11 @@ Inductive Rel_tot@{} Γ s A B : (tm -> tm -> Type@{u}) -> Type@{v} :=
   `(notSProp : s = sSProp -> sBot) (* Landing in SProp for definitional proof-irrelevance *)
   `(lred : Γ ⊢⟨ l ⟩ A ↝* tPi sD Dom Cod # s)
   `(rred : Γ ⊢⟨ l ⟩ B ↝* tPi sD Dom' Cod' # s)
-  `{RDomDom' : forall `(wf : decl (⊢ Δ)) `(Δ ⊢wk ρ ⦂ Γ), tm -> tm -> Type@{u} }
-  `(DomRed : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ), Rel_tot Δ sD Dom⟨ρ⟩ Dom'⟨ρ⟩ (RDomDom' wf wfρ))
-  `{RCodCod' : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' wf wfρ a a'),
+  `{RDomDom' : forall `(wf : ⟦⊢ Δ⟧) `(Δ ⊢wk ρ ⦂ Γ), tm -> tm -> Type@{u} }
+  `(DomRed : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ), Rel_tot Δ sD Dom⟨ρ⟩ Dom'⟨ρ⟩ (RDomDom' wf wfρ))
+  `{RCodCod' : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' wf wfρ a a'),
     tm -> tm -> Type@{u} }
-  `(CodRed : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' wf wfρ a a'), Rel_tot Δ s Cod[a .: rscomp ρ sid] Cod'[a' .: rscomp ρ sid] (RCodCod' wf wfρ raa'))
+  `(CodRed : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(raa' : RDomDom' wf wfρ a a'), Rel_tot Δ s Cod[a .: rscomp ρ sid] Cod'[a' .: rscomp ρ sid] (RCodCod' wf wfρ raa'))
   : Rel_tot Γ s A B (RelAtPi Γ sD s Dom Cod Dom' Cod' (@RDomDom') (@RCodCod'))
 
 | Rel_tot_Ne
@@ -248,9 +246,9 @@ Definition LR_Pi@{} (l : level)
   `(notSProp : s = sSProp -> sBot)
   `(lred : Γ ⊢⟨ l ⟩ A ↝* tPi sD Dom Cod # s)
   `(rred : Γ ⊢⟨ l ⟩ B ↝* tPi sD Dom' Cod' # s)
-   (DomRed : ∀ `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ),
+   (DomRed : ∀ `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ),
              Δ ⊩⟨ l ⟩ Dom ⟨ ρ ⟩ ≡ Dom' ⟨ ρ ⟩ # sD)
-   (CodRed : ∀ `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+   (CodRed : ∀ `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(raa' : Δ ⊩⟨ l ⟩ a ≡ a' ⦂ Dom ⟨ ρ ⟩ ≡ Dom' ⟨ ρ ⟩ # sD ⫽ DomRed wf wfρ),
       Δ ⊩⟨ l ⟩ Cod [a .: rscomp ρ sid]
              ≡ Cod' [a' .: rscomp ρ sid] # s)
@@ -474,13 +472,13 @@ Ltac2 lr_easy_invert c :=
 
 
 
-Definition RelAtε@{} `(decl (⊢ Δ)) (t t' : nat -> tm) := unit.
+Definition RelAtε@{} `(⟦⊢ Δ⟧) (t t' : nat -> tm) := unit.
 
 Module RelAtSnoc.
 Record RelAtSnoc@{}
-  (RInit : forall `(wf : decl (⊢ Δ)), subst -> subst -> Type@{SetPlusOne})
-  (RHead : forall `(wf : decl (⊢ Δ)) `(rσσ' : RInit wf σ σ'), tm -> tm -> Type@{SetPlusOne})
-  `(wf : decl (⊢ Δ)) (t t' : nat -> tm) : Type@{SetPlusOne} := {
+  (RInit : forall `(wf : ⟦⊢ Δ⟧), subst -> subst -> Type@{SetPlusOne})
+  (RHead : forall `(wf : ⟦⊢ Δ⟧) `(rσσ' : RInit wf σ σ'), tm -> tm -> Type@{SetPlusOne})
+  `(wf : ⟦⊢ Δ⟧) (t t' : nat -> tm) : Type@{SetPlusOne} := {
   InitRel : RInit wf (rscomp S t) (rscomp S t') ;
   HeadRel : RHead wf InitRel (t 0) (t' 0)
 }.
@@ -490,21 +488,21 @@ Export RelAtSnoc(RelAtSnoc(..)).
 (* If we were blindly applying first-orderization, we'd have a definition that
 works for telescopes in any context. However, we're only going to use it in the empty context, so we can simplify quite a bit. *)
 
-Inductive TelRed_tot@{} : context -> context -> (forall `(decl (⊢ Δ)), (nat -> tm) -> (nat -> tm) -> Type@{SetPlusOne}) -> Type@{SetPlusTwo} :=
+Inductive TelRed_tot@{} : context -> context -> (forall `(⟦⊢ Δ⟧), (nat -> tm) -> (nat -> tm) -> Type@{SetPlusOne}) -> Type@{SetPlusTwo} :=
 | TelRed_tot_ε
   : TelRed_tot ε ε (@RelAtε)
 | TelRed_tot_snoc
-  `(RTT' : forall `(wf : decl (⊢ Δ)), subst -> subst -> Type@{SetPlusOne})
+  `(RTT' : forall `(wf : ⟦⊢ Δ⟧), subst -> subst -> Type@{SetPlusOne})
   `(InitRel : TelRed_tot T1 T2 (@RTT'))
-  `(HeadRel : forall `(wf : decl (⊢ Δ)) `(rσσ' : RTT' wf σ σ'), Δ ⊩⟨ Large ⟩ A[σ] ≡ A'[σ'] # s)
+  `(HeadRel : forall `(wf : ⟦⊢ Δ⟧) `(rσσ' : RTT' wf σ σ'), Δ ⊩⟨ Large ⟩ A[σ] ≡ A'[σ'] # s)
   : TelRed_tot (T1 ,, A # s) (T2 ,, A' # s) (@RelAtSnoc (@RTT') (fun Δ wf σ σ' rσσ' => LR_R (@HeadRel Δ wf σ σ' rσσ'))).
 
 Definition TelRed@{} T T' :=
   @Sig@{SetPlusTwo SetPlusTwo}
-  (forall `(decl (⊢ Γ)), subst -> subst -> Type@{SetPlusOne})
+  (forall `(⟦⊢ Γ⟧), subst -> subst -> Type@{SetPlusOne})
   (TelRed_tot T T').
 
-Definition TelRed_R@{} `(TR : TelRed T T') `(wf : decl (⊢ Γ)) := fst TR _ wf.
+Definition TelRed_R@{} `(TR : TelRed T T') `(wf : ⟦⊢ Γ⟧) := fst TR _ wf.
 
 Definition TelRed_ε : TelRed ε ε.
 Proof.
@@ -514,7 +512,7 @@ Defined.
 
 Definition TelRed_snoc
   `(InitRel : TelRed T1 T2)
-  `(HeadRel : forall `(wf : decl (⊢ Δ)) `(rσσ' : TelRed_R InitRel wf σ σ'), Δ ⊩⟨ Large ⟩ A[σ] ≡ A'[σ'] # s)
+  `(HeadRel : forall `(wf : ⟦⊢ Δ⟧) `(rσσ' : TelRed_R InitRel wf σ σ'), Δ ⊩⟨ Large ⟩ A[σ] ≡ A'[σ'] # s)
   : TelRed (T1 ,, A # s) (T2 ,, A' # s).
 Proof.
   eexists.

@@ -1,7 +1,5 @@
 From MetaMLTT Require Import Prelude Syntax Context Renaming Paranoiac UnaryNormalization LogicalRelation.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Theorem irrelevance `(r1 : Γ ⊩⟨ l ⟩ A ≡ B # s) : forall `(r2 : Γ ⊩⟨ l' ⟩ A ≡ B # s),
   forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r1 ⇔ Γ ⊩⟨ l' ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r2.
 Proof.
@@ -59,7 +57,7 @@ Proof.
 Qed.
 
 Corollary TelRed_irrelevance {T1 T2} (R1 R2 : TelRed T1 T2)
-  : forall `(wf : decl (⊢ Γ)) t u, TelRed_R R1 wf t u ⇔ TelRed_R R2 wf t u.
+  : forall `(wf : ⟦⊢ Γ⟧) t u, TelRed_R R1 wf t u ⇔ TelRed_R R2 wf t u.
 Proof.
   induction R1 in R2 |- * using TelRed_rect; dependent induction R2 using TelRed_rect.
   - split; constructor.
@@ -74,7 +72,7 @@ Qed.
 
 
 Lemma TelRed_R_congr `(R : TelRed T1 T2)
-  : forall `(wf : decl (⊢ Γ))
+  : forall `(wf : ⟦⊢ Γ⟧)
   `(rtu : TelRed_R R wf t u) `(eqt : t =₁ t') `(equ : u =₁ u'),
   TelRed_R R wf t' u'.
 Proof.
@@ -87,7 +85,7 @@ Proof.
       rewrite eqt. reflexivity. rewrite equ. reflexivity.
 Qed.
 
-Instance Proper_TelRed_R `(R : TelRed T1 T2) `(wf : decl (⊢ Γ))
+Instance Proper_TelRed_R `(R : TelRed T1 T2) `(wf : ⟦⊢ Γ⟧)
   : CMorphisms.Proper
     (CMorphisms.respectful eq1
      (CMorphisms.respectful eq1 CRelationClasses.iffT))

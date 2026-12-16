@@ -1,9 +1,6 @@
 From MetaMLTT Require Import Prelude Syntax Renaming Weakening Paranoiac UnaryNormalization LogicalRelation Context.
 From MetaMLTT.LogicalRelation Require Import ReifyReflect Irrelevance Telescope Transport Symmetry Transitivity Reduction.
 
-
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import UntypedNotations.
 
 Reserved Notation "Γ ≡ Δ ⊨ A ≡ B # s" (at level 80, Δ, A, B at level 40).
@@ -15,7 +12,7 @@ Notation "⊨ Γ ≡ Δ" := (TelRed Γ Δ) (at level 80, Γ at next level).
 Notation "⊨ Γ" := (⊨ Γ ≡ Γ).
 
 Definition FLTyOver `(RΓ : ⊨ Γ ≡ Δ) s A B :=
-  forall `(wf : decl (⊢ Ξ)) `(rσσ' : TelRed_R RΓ wf σ σ'), Ξ ⊩⟨ Large ⟩ A[σ] ≡ B[σ'] # s.
+  forall `(wf : ⟦⊢ Ξ⟧) `(rσσ' : TelRed_R RΓ wf σ σ'), Ξ ⊩⟨ Large ⟩ A[σ] ≡ B[σ'] # s.
 
 Notation "Γ ≡ Δ ⊨ A ≡ B # s '⫽' RΓ" := (@FLTyOver Γ Δ RΓ s A B).
 Notation "Γ ⊨ A ≡ B # s ⫽ RΓ" := (Γ ≡ Γ ⊨ A ≡ B # s ⫽ RΓ).
@@ -26,7 +23,7 @@ Notation "Γ ≡ Δ ⊨ A ≡ B # s" := (FLTy Γ Δ s A B).
 Notation "Γ ⊨ A ≡ B # s" := (Γ ≡ Γ ⊨ A ≡ B # s).
 
 Definition FLTmOver `(RΓ : ⊨ Γ ≡ Δ) `(RAB : _ ≡ _ ⊨ A ≡ B # s ⫽ RΓ) t u :=
-  forall `(wf : decl (⊢ Ξ)) `(rσσ' : TelRed_R RΓ wf σ σ'),
+  forall `(wf : ⟦⊢ Ξ⟧) `(rσσ' : TelRed_R RΓ wf σ σ'),
     Ξ ⊩⟨ Large ⟩ t[σ] ≡ u[σ'] ⦂ A [σ] ≡ B [σ'] # s ⫽ RAB _ wf _ _ rσσ'.
 Notation "Γ ≡ Δ ⊨ t ≡ u ⦂ A ≡ B # s ⫽ RA" := (@FLTmOver Γ Δ _ s A B RA t u).
 Notation "Γ ⊨ t ≡ u ⦂ A # s ⫽ RA" := (Γ ≡ Γ ⊨ t ≡ u ⦂ A ≡ A # s ⫽ RA).
@@ -1069,7 +1066,7 @@ Proof.
       eapply TelRed_irrelevance;  eassumption.
 Qed.
 
-Theorem FL `(Hdecl : decl j) :
+Theorem FL `(Hdecl : ⟦j⟧) :
   match j with
   | ⊢ Γ => ⊨ Γ
   | Γ ⊢ A # s => Γ ⊨ A ≡ A # s

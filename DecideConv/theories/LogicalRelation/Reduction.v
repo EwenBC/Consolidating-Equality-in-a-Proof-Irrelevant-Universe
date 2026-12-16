@@ -1,13 +1,11 @@
 From MetaMLTT Require Import Prelude Syntax Renaming Paranoiac UnaryNormalization LogicalRelation Context Symmetry.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import Props.Introductions.
 
 (* Conclusion for l := Small is needed for LR_RredstableL *)
 Theorem LRredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ A' ↝* A)
-  `(if l is Small then decl (Γ ⊢ A' ≡ A ⦂ tU s # sType) else decl (Γ ⊢ A' ≡ A # s))
+  `(if l is Small then ⟦Γ ⊢ A' ≡ A ⦂ tU s # sType⟧ else ⟦Γ ⊢ A' ≡ A # s⟧)
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A' ≡ B # s),
     forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A' ≡ B # s ⫽ rA'B
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -21,7 +19,7 @@ Qed.
 
 Theorem LRredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ B' ↝* B)
-  `(if l is Small then decl (Γ ⊢ B' ≡ B ⦂ tU s # sType) else decl (Γ ⊢ B' ≡ B # s))
+  `(if l is Small then ⟦Γ ⊢ B' ≡ B ⦂ tU s # sType⟧ else ⟦Γ ⊢ B' ≡ B # s⟧)
   : ∑ (rAB' : Γ ⊩⟨ l ⟩ A ≡ B' # s),
     forall t u, Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B' # s ⫽ rAB'
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -54,12 +52,12 @@ Qed.
 Theorem LR_RredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(rtu : Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB)
   `(Γ ⊢ t' ↝* t)
-  `(decl (Γ ⊢ t' ≡ t ⦂ A # s))
+  `(⟦Γ ⊢ t' ≡ t ⦂ A # s⟧)
   : Γ ⊩⟨ l ⟩ t' ≡ u ⦂ A ≡ B # s ⫽ rAB.
 Proof.
   induction rAB using LR_rect.
   all: apply WfRedTyPrc.correct in lred as convty.
-  all: eapply convTmConv in decl0 > [|eassumption].
+  all: eapply convTmConv in H0 > [|eassumption].
   all: Control.enter (fun () => lrrdecode (Some @rtu); lrrdecode None).
   all: try (eapply LRredstableL; eassumption).
   all: destruct rtu > [..|try (econstructor; eauto with boundary; fail)].
@@ -70,7 +68,7 @@ Qed.
 Theorem LR_RredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(rtu : Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB)
   `(Γ ⊢ u' ↝* u)
-  `(decl (Γ ⊢ u' ≡ u ⦂ B # s))
+  `(⟦Γ ⊢ u' ≡ u ⦂ B # s⟧)
   : Γ ⊩⟨ l ⟩ t ≡ u' ⦂ A ≡ B # s ⫽ rAB.
 Proof.
   eapply symmetry in rtu.
@@ -82,8 +80,8 @@ Theorem LR_Rredstable
   `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ t ↝* t')
   `(Γ ⊢ u ↝* u')
-  `(decl (Γ ⊢ t ≡ t' ⦂ A # s))
-  `(decl (Γ ⊢ u ≡ u' ⦂ B # s))
+  `(⟦Γ ⊢ t ≡ t' ⦂ A # s⟧)
+  `(⟦Γ ⊢ u ≡ u' ⦂ B # s⟧)
   `(rtu' : Γ ⊩⟨ l ⟩ t' ≡ u' ⦂ A ≡ B # s ⫽ rAB)
   : Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
 Proof.
@@ -98,7 +96,7 @@ Qed.
 
 Theorem LRantiredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ A ↝* A')
-  `(conv : if l is Small then decl (Γ ⊢ A ≡ A' ⦂ tU s # sType) else decl (Γ ⊢ A ≡ A' # s))
+  `(conv : if l is Small then ⟦Γ ⊢ A ≡ A' ⦂ tU s # sType⟧ else ⟦Γ ⊢ A ≡ A' # s⟧)
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A' ≡ B # s), forall t u,
     Γ ⊩⟨ l ⟩ t ≡ u ⦂ A' ≡ B # s ⫽ rA'B
     ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
@@ -112,7 +110,7 @@ Qed.
 
 Theorem LRantiredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ B ↝* B')
-  `(if l is Small then decl (Γ ⊢ B ≡ B' ⦂ tU s # sType) else decl (Γ ⊢ B ≡ B' # s))
+  `(if l is Small then ⟦Γ ⊢ B ≡ B' ⦂ tU s # sType⟧ else ⟦Γ ⊢ B ≡ B' # s⟧)
   : ∑ (rA'B : Γ ⊩⟨ l ⟩ A ≡ B' # s), forall t u,
     Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B' # s ⫽ rA'B ⇔ Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB.
 Proof.
@@ -144,12 +142,12 @@ Qed.
 Theorem LR_RantiredstableL `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(rtu :  Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB)
   `(Γ ⊢ t ↝* t')
-  `(decl (Γ ⊢ t ≡ t' ⦂ A # s))
+  `(⟦Γ ⊢ t ≡ t' ⦂ A # s⟧)
   :  Γ ⊩⟨ l ⟩ t' ≡ u ⦂ A ≡ B # s ⫽ rAB.
 Proof.
   induction rAB using LR_rect.
   all: apply WfRedTyPrc.correct in lred as convty.
-  all: eapply convTmConv in decl0 > [|eassumption].
+  all: eapply convTmConv in H0 > [|eassumption].
   all: Control.enter (fun () => lrrdecode (Some @rtu); lrrdecode None).
   all: try (eapply LRantiredstableL; eassumption).
   all: destruct rtu > [..|try (constructor; eauto with boundary; fail)].
@@ -160,7 +158,7 @@ Qed.
 Theorem LR_RantiredstableR `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(rtu :  Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB)
   `(Γ ⊢ u ↝* u')
-  `(decl (Γ ⊢ u ≡ u' ⦂ B # s))
+  `(⟦Γ ⊢ u ≡ u' ⦂ B # s⟧)
   :  Γ ⊩⟨ l ⟩ t ≡ u' ⦂ A ≡ B # s ⫽ rAB.
 Proof.
   eapply symmetry in rtu.
@@ -172,8 +170,8 @@ Theorem LR_Rantiredstable
   `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(Γ ⊢ t ↝* t')
   `(Γ ⊢ u ↝* u')
-  `(decl (Γ ⊢ t ≡ t' ⦂ A # s))
-  `(decl (Γ ⊢ u ≡ u' ⦂ B # s))
+  `(⟦Γ ⊢ t ≡ t' ⦂ A # s⟧)
+  `(⟦Γ ⊢ u ≡ u' ⦂ B # s⟧)
   `(rtu :  Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ rAB)
   :  Γ ⊩⟨ l ⟩ t' ≡ u' ⦂ A ≡ B # s ⫽ rAB.
 Proof.

@@ -28,7 +28,7 @@ Proof.
     * sym. eassumption.
 Qed.
 
-Lemma CorrectTm `(H : Γ ⊢ t ~annot u # s) `(wf : decl (Γ ⊢ t ⦂ A # s)) : decl (Γ ⊢ t ≡ u ⦂ A # s).
+Lemma CorrectTm `(H : Γ ⊢ t ~annot u # s) `(wf : ⟦Γ ⊢ t ⦂ A # s⟧) : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧.
 Proof.
   induction H in wf, A |- * > [apply convTmRefl; assumption|].
   apply app_inversion in wf.
@@ -38,7 +38,7 @@ Proof.
   now apply IHUpToAnnot.
 Qed.
 
-Lemma CorrectTy `(H : Γ ⊢ t ~annot u # sType) `(wf : decl (Γ ⊢ t # s)) : decl (Γ ⊢ t ≡ u # s).
+Lemma CorrectTy `(H : Γ ⊢ t ~annot u # sType) `(wf : ⟦Γ ⊢ t # s⟧) : ⟦Γ ⊢ t ≡ u # s⟧.
 Proof.
   destruct t; try (dependent destruction H; apply convTyRefl; assumption; fail).
   dependent destruction wf.
@@ -162,7 +162,7 @@ Proof.
 Qed.
 
 
-Lemma UpToAnnotWk `(H : Γ ⊢ t ~annot u # s) `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) : Δ ⊢ t⟨ρ⟩ ~annot u⟨ρ⟩ # s.
+Lemma UpToAnnotWk `(H : Γ ⊢ t ~annot u # s) `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) : Δ ⊢ t⟨ρ⟩ ~annot u⟨ρ⟩ # s.
 Proof.
   induction H in Δ, wf, ρ, wfρ |- *.
   - constructor.
@@ -218,8 +218,8 @@ Proof.
     + eassumption.
     + intros.
       assert (nfaa' := Reify _ raa'); destruct nfaa' as (? & ? & ?).
-      assert (decl (Δ ⊢ Dom⟨ρ⟩ ≡ Dom'⟨ρ⟩ # sD)) as DomWf by boundary.
-      assert (decl (⊢ Δ ,, Dom⟨ρ⟩ # sD)) as extwf.
+      assert (⟦Δ ⊢ Dom⟨ρ⟩ ≡ Dom'⟨ρ⟩ # sD⟧) as DomWf by boundary.
+      assert (⟦⊢ Δ ,, Dom⟨ρ⟩ # sD⟧) as extwf.
       { constructor > [|eapply (@Props.boundaries ConvTy)]; eassumption. }
       eassert _ as CodConv.
       { eapply LRToDecl.

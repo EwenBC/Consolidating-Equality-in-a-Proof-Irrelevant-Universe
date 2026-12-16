@@ -2,8 +2,6 @@ From MetaMLTT Require Import Prelude Syntax Renaming Paranoiac LogicalRelation C
 
 Import Props.Introductions.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Theorem symmetry `(rab : Γ ⊩⟨ l ⟩ A ≡ B # s) :
   ∑ (rba : Γ ⊩⟨ l ⟩ B ≡ A # s), forall t u,
     Γ ⊩⟨ l ⟩ t ≡ u ⦂ B ≡ A # s ⫽ rba ⇔ Γ ⊩⟨ l ⟩ u ≡ t ⦂ A ≡ B # s ⫽ rab.
@@ -59,7 +57,7 @@ Qed.
 
 Corollary TelRed_symmetry `(RT : TelRed T1 T2)
   : ∑ (RTsym : TelRed T2 T1),
-  forall `(wf : decl (⊢ Δ)) t u, TelRed_R RT wf t u ⇔ TelRed_R RTsym wf u t.
+  forall `(wf : ⟦⊢ Δ⟧) t u, TelRed_R RT wf t u ⇔ TelRed_R RTsym wf u t.
 Proof.
   induction RT using TelRed_rect.
   - unshelve eexists.

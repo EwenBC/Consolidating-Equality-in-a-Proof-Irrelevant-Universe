@@ -1,9 +1,8 @@
 From MetaMLTT Require Import Prelude Syntax Context Renaming Weakening Paranoiac UnaryNormalization LogicalRelation Irrelevance.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
 Import UntypedNotations.
 
-Theorem weakening `(r : Γ ⊩⟨ l ⟩ A ≡ B # s) : forall `(wfctx : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ),
+Theorem weakening `(r : Γ ⊩⟨ l ⟩ A ≡ B # s) : forall `(wfctx : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ),
   ∑ (r' : Δ ⊩⟨ l ⟩ A⟨ρ⟩ ≡ B⟨ρ⟩ # s),
   forall t u, (Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r -> Δ ⊩⟨ l ⟩ t⟨ρ⟩ ≡ u⟨ρ⟩ ⦂ A⟨ρ⟩ ≡ B⟨ρ⟩ # s ⫽ r').
 Proof.

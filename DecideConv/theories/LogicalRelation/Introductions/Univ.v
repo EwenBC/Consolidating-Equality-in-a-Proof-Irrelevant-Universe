@@ -5,7 +5,7 @@ Import UntypedNotations.
 Import Props.Introductions.
 
 Lemma UnivRed s
-  `(decl (⊢ Γ))
+  `(⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tU s ≡ tU s # sType.
 Proof.
   eapply LR_U; now apply redUU.
@@ -21,7 +21,7 @@ Proof.
 Qed.
 
 Lemma ElRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(RAB : Γ ⊩⟨ Large ⟩ A ≡ B ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf)
   : Γ ⊩⟨ Large ⟩ A ≡ B # s.
 Proof.
@@ -32,7 +32,7 @@ Proof.
 Qed.
 
 Lemma SmallEmptyRed s
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tEmpty ≡ tEmpty ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf.
 Proof.
   lr_easy_invert '(UnivRed s wf).
@@ -44,7 +44,7 @@ Proof.
 Qed.
 
 Lemma SmallNatRed s
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tNat ≡ tNat ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf.
 Proof.
   lr_easy_invert '(UnivRed s wf).
@@ -56,9 +56,9 @@ Proof.
 Qed.
 
 Lemma SmallPiRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' ⦂ tU sD ≡ tU sD # sType ⫽ UnivRed sD wf)
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # sD ⫽ (weakening (ElRed _ RDom) wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] ⦂ _ ≡ _ # sType ⫽ UnivRed s wf)
    : Γ ⊩⟨ Large ⟩ tPi sD Dom Cod ≡ tPi sD Dom' Cod' ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf.
@@ -68,10 +68,10 @@ Proof.
 
   apply convTmSym in DomConv as DomConvSym.
 
-  eassert (decl (⊢ Γ ,, Dom # sD)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # sD⟧) as extwf.
   { eauto using wfTyEl with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # sD)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # sD⟧) as extwfsym.
   { eauto using wfTyEl with typing boundary. }
 
   assert (RCodNow := RCod (Γ ,, Dom # sD) extwf S _ (tRel 0) (tRel 0) ltac2:(apply ReflectVar0; reflexivity)).
@@ -116,9 +116,9 @@ Proof.
 Qed.
 
 Lemma ImpredicativePiRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' # sD )
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # sD ⫽ (weakening RDom wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] ⦂ _ ≡ _ # sType ⫽ UnivRed sSProp wf)
    : Γ ⊩⟨ Large ⟩ tPi sD Dom Cod ≡ tPi sD Dom' Cod' ⦂ tU sSProp ≡ tU sSProp # sType ⫽ UnivRed sSProp wf.
@@ -128,10 +128,10 @@ Proof.
 
   apply convTySym in DomConv as DomConvSym.
 
-  eassert (decl (⊢ Γ ,, Dom # sD)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # sD⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # sD)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # sD⟧) as extwfsym.
   { eauto with typing boundary. }
 
   assert (RCodNow := RCod (Γ ,, Dom # sD) extwf S _ (tRel 0) (tRel 0) ltac2:(apply ReflectVar0; reflexivity)).
@@ -159,7 +159,7 @@ Qed.
 
 
 Lemma SmallIdTypeRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(Rlhs : Γ ⊩⟨ Large ⟩ A ≡ A' ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf)
   `(Rrhs : Γ ⊩⟨ Large ⟩ B ≡ B' ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf)
   : Γ ⊩⟨ Large ⟩ tIdType s A B ≡ tIdType s A' B' ⦂ tU sSProp ≡ tU sSProp # sType ⫽ UnivRed sSProp wf.
@@ -180,7 +180,7 @@ Proof.
 Qed.
 
 Lemma SmallIdRed
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(RtyA : Γ ⊩⟨ Large ⟩ A ≡ A' # s)
   `(RtyB : Γ ⊩⟨ Large ⟩ A ≡ B ⦂ tU s ≡ tU s # sType ⫽ UnivRed s wf)
   `(Rlhs : Γ ⊩⟨ Large ⟩ x ≡ x' ⦂ A ≡ A' # s ⫽ RtyA)

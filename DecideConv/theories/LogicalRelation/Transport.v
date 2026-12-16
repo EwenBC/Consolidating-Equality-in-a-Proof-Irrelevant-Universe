@@ -1,7 +1,5 @@
 From MetaMLTT Require Import Prelude Syntax Context Renaming Weakening Paranoiac UnaryNormalization LogicalRelation UpToAnnot ReifyReflect Symmetry.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import UntypedNotations.
 Import Props.Introductions.
 
@@ -29,19 +27,19 @@ Proof.
   - destruct (notSProp eq_refl).
   - destruct (notSProp eq_refl).
   - clear X1 X2.
-    assert (decl (⊢ Γ)) as ctxwf.
+    assert (⟦⊢ Γ⟧) as ctxwf.
     { apply WfRedTyPrc.correct in lred. eauto with boundary. }
     eassert _ as DomConv.
     { eapply (DomRed Γ ctxwf rid _). }
     ssimpl in DomConv.
-    assert (decl (⊢ Γ ,, Dom # sD)) as extwf.
+    assert (⟦⊢ Γ ,, Dom # sD⟧) as extwf.
     { eauto using LRToDecl with boundary typing. }
     assert (LR_R (DomRed _ extwf rshift _) (tRel 0) (tRel 0)) as varrel.
     { apply ReflectVar0; reflexivity. }
     eassert _ as CodConv.
     { eapply (CodRed _ _ _ _ _ _ varrel). }
     ssimpl in CodConv.
-    assert (decl (Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom' Cod' # s)) as piwf.
+    assert (⟦Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom' Cod' # s⟧) as piwf.
     { apply convTyPi; eapply LRToDecl; eassumption. }
     eassert _ as DomConv'.
     { eapply (DomRed0 Γ ctxwf rid _). }
@@ -51,7 +49,7 @@ Proof.
     eassert _ as CodConv'.
     { eapply (CodRed0 _ _ _ _ _ _ varrel'). }
     ssimpl in CodConv'.
-    assert (decl (Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom'0 Cod'0 # s)) as piwf'.
+    assert (⟦Γ ⊢ tPi sD Dom Cod ≡ tPi sD Dom'0 Cod'0 # s⟧) as piwf'.
     { apply convTyPi; eapply LRToDecl; eassumption. }
     sym in piwf.
     apply (convTyTrans piwf) in piwf'.
@@ -64,7 +62,7 @@ Proof.
       eapply LR_RUpToAnnot
       > [|unshelve (eapply X0> [reflexivity| apply (do_app _ wf)]); eassumption].
       eassert _ as DomRed'. { unshelve (eapply (DomRed _ _ ρ _)). assumption. }
-      assert (decl (⊢ Δ ,, Dom'⟨ρ⟩ # sD)).
+      assert (⟦⊢ Δ ,, Dom'⟨ρ⟩ # sD⟧).
       { apply wfCtxCons. eauto using LRToDecl with boundary. }
       assert (LR_R (DomRed (Δ ,, Dom'⟨ρ⟩ # sD) ltac2:(eassumption) (S >>r ρ) _) (tRel 0) (tRel 0)) as varrel''.
       { apply symmetry; apply ReflectVar0; now ssimpl. }
@@ -85,7 +83,7 @@ Proof.
       eapply LR_RUpToAnnot.
       2: { eapply X0 with (B' := Cod'0[_]) > [reflexivity|]. unshelve (eapply (do_app _ wf ρ _ a0 a')). eassumption. }
       eassert _ as DomRed'. { unshelve (eapply (DomRed _ _ ρ _)). assumption. }
-      assert (decl (⊢ Δ ,, Dom'0⟨ρ⟩ # sD)).
+      assert (⟦⊢ Δ ,, Dom'0⟨ρ⟩ # sD⟧).
       { apply wfCtxCons. eauto using LRToDecl with boundary. }
       assert (LR_R (DomRed (Δ ,, Dom'0⟨ρ⟩ # sD) ltac2:(eassumption) (S >>r ρ) _) (tRel 0) (tRel 0)) as varrel''.
       { eapply Reflect. split; econstructor > [solve_inctx ()|].
@@ -148,7 +146,7 @@ Proof.
 Qed.
 
 Corollary TelRed_transportR `(R : TelRed T1 T2)
-  : forall `(R2 : TelRed T1 T3) `(wf : decl (⊢ Γ)) t u, TelRed_R R wf t u ->  TelRed_R R2 wf t u.
+  : forall `(R2 : TelRed T1 T3) `(wf : ⟦⊢ Γ⟧) t u, TelRed_R R wf t u ->  TelRed_R R2 wf t u.
 Proof.
   induction R using TelRed_rect; dependent destruction R2 using TelRed_rect.
   - split; constructor.
@@ -159,7 +157,7 @@ Proof.
 Qed.
 
 Corollary TelRed_transportL `(R : TelRed T1 T2)
-  : forall `(R2 : TelRed T3 T2) `(wf : decl (⊢ Γ)) t u, TelRed_R R wf t u ->  TelRed_R R2 wf t u.
+  : forall `(R2 : TelRed T3 T2) `(wf : ⟦⊢ Γ⟧) t u, TelRed_R R wf t u ->  TelRed_R R2 wf t u.
 Proof.
   intros * ?%TelRed_symmetry.
   apply TelRed_symmetry.

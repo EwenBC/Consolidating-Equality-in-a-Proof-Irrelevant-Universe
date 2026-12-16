@@ -1,32 +1,31 @@
 From MetaMLTT Require Import Prelude Syntax Context Renaming Paranoiac UnaryNormalization LogicalRelation ReifyReflect Symmetry Reduction.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
 Import Props.
 Import Props.Introductions.
 Import UntypedNotations.
 
 Lemma ConvertPiReducesToDecl
-  `(decl(Γ ⊢ x ⦂ tPi sDom Dom1 Cod1 # s))
-  `(decl(Γ ⊢ Dom1 ≡ Dom2 # sDom))
-  `(decl(Γ ,, Dom1 # sDom ⊢ Cod1 ≡ Cod2 # s))
-  : `{decl (Γ ⊢ x ≡ ConvertPiReducesTo sDom s Dom1 Cod1 Dom2 Cod2 x ⦂
-              tPi sDom Dom2 Cod2 # s)}.
+  `(⟦Γ ⊢ x ⦂ tPi sDom Dom1 Cod1 # s⟧)
+  `(⟦Γ ⊢ Dom1 ≡ Dom2 # sDom⟧)
+  `(⟦Γ ,, Dom1 # sDom ⊢ Cod1 ≡ Cod2 # s⟧)
+  : `{⟦Γ ⊢ x ≡ ConvertPiReducesTo sDom s Dom1 Cod1 Dom2 Cod2 x ⦂
+              tPi sDom Dom2 Cod2 # s⟧}.
 Proof.
-  assert(decl(Γ ⊢ Dom1 # sDom)).
+  assert(⟦Γ ⊢ Dom1 # sDom⟧).
   { eauto with boundary. }
-  assert(decl(Γ ⊢ Dom2 # sDom)).
+  assert(⟦Γ ⊢ Dom2 # sDom⟧).
   { eauto with boundary. }
-  assert(decl(Γ ,, Dom2 # sDom ⊢ Cod2 # s)).
+  assert(⟦Γ ,, Dom2 # sDom ⊢ Cod2 # s⟧).
   { dispatch⟦@chCtx⟧.
     eauto with boundary.
     eapply convctx_conv1.
     eauto with boundary.
   }
-  assert(decl (⊢ Γ,, Dom2 # sDom)).
+  assert(⟦⊢ Γ,, Dom2 # sDom⟧).
   { econstructor; eauto with boundary. }
   assert(Γ,, Dom2 # sDom ⊢ren ↑ ⦂ Γ).
   { eapply Renaming.wf_ren.rshift_wf. }
-  assert(decl (⊢ Γ,, Dom2 # sDom,, Dom2 ⟨ ↑ ⟩ # sDom)).
+  assert(⟦⊢ Γ,, Dom2 # sDom,, Dom2 ⟨ ↑ ⟩ # sDom⟧).
   { econstructor; eauto with boundary.
     ren; tea.
   }
@@ -34,7 +33,7 @@ Proof.
   { eapply Renaming.wf_ren.up_ren_wf.
     eapply Renaming.wf_ren.rshift_wf.
   }
-  assert(decl (⊢ Γ,, Dom2 # sDom,, Dom1 ⟨ ↑ ⟩ # sDom)).
+  assert(⟦⊢ Γ,, Dom2 # sDom,, Dom1 ⟨ ↑ ⟩ # sDom⟧).
   { econstructor; eauto with boundary.
     ren; tea.
   }
@@ -47,7 +46,7 @@ Proof.
     eapply Renaming.wf_ren.rshift_wf.
     eapply Renaming.wf_ren.rshift_wf.
   }
-  assert(decl (⊢ Γ,, Dom2 # sDom,, Dom2 ⟨ ↑ ⟩ # sDom,, Dom1 ⟨ ↑ >>r ↑ ⟩ # sDom)).
+  assert(⟦⊢ Γ,, Dom2 # sDom,, Dom2 ⟨ ↑ ⟩ # sDom,, Dom1 ⟨ ↑ >>r ↑ ⟩ # sDom⟧).
   { econstructor; tea.
     ren; tea.
   }
@@ -272,11 +271,11 @@ Proof.
 Qed.
 
 Lemma ConvertPiReducesToDecl'
-  `(decl(Γ ⊢ x ⦂ tPi sDom Dom1 Cod1 # s))
-  `(decl(Γ ⊢ Dom1 ≡ Dom2 # sDom))
-  `(decl(Γ ,, Dom1 # sDom ⊢ Cod1 ≡ Cod2 # s))
-  : `{decl (Γ ⊢ ConvertPiReducesTo sDom s Dom1 Cod1 Dom2 Cod2 x ⦂
-              tPi sDom Dom2 Cod2 # s)}.
+  `(decl0 :⟦Γ ⊢ x ⦂ tPi sDom Dom1 Cod1 # s⟧)
+  `(decl1 : ⟦Γ ⊢ Dom1 ≡ Dom2 # sDom⟧)
+  `(decl2 : ⟦Γ ,, Dom1 # sDom ⊢ Cod1 ≡ Cod2 # s⟧)
+  : `{⟦Γ ⊢ ConvertPiReducesTo sDom s Dom1 Cod1 Dom2 Cod2 x ⦂
+              tPi sDom Dom2 Cod2 # s⟧}.
 Proof.
   pose (H := ConvertPiReducesToDecl decl0 decl1 decl2).
   sym in H.
@@ -431,8 +430,8 @@ Qed.
 Lemma convA_to_convB :
   forall {Γ s} {A1 B1 l1} (r1 : Γ ⊩⟨ l1 ⟩ A1 ≡ B1 # s),
   forall {A2 B2 l2} (r2 : Γ ⊩⟨ l2 ⟩ A2 ≡ B2 # s),
-  forall (convA : decl (Γ ⊢ A1 ≡ A2 # s)),
-    decl (Γ ⊢ B1 ≡ B2 # s).
+  forall (convA : ⟦Γ ⊢ A1 ≡ A2 # s⟧),
+    ⟦Γ ⊢ B1 ≡ B2 # s⟧.
 Proof.
   intros.
   trans.
@@ -548,8 +547,8 @@ Lemma SameWhnfConvertDecl
   `(H : SameWhnf w Γ A' B' s)
   `(nftyA : nty Γ A NfA s ⇓)
   `(nftyB : nty Γ B NfA s ⇓)
-  `(decl (Γ ⊢ x ⦂ A # s))
-  : `{decl (Γ ⊢ tConvert s A B x ≡ SameWhnfReducesTo H x ⦂ B # s)}.
+  `(⟦Γ ⊢ x ⦂ A # s⟧)
+  : `{⟦Γ ⊢ tConvert s A B x ≡ SameWhnfReducesTo H x ⦂ B # s⟧}.
 Proof.
   apply WfRedTyPrc.tobig in lred.
   apply WfRedTyPrc.tobig in rred.
@@ -558,7 +557,7 @@ Proof.
   pose (convAB := Deep.toConv nftyA _ nftyB).
   dependent destruction H.
   - destruct H as [normDom1 normDom2].
-    destruct H0 as [normCod1 normCod2].
+    destruct H1 as [normCod1 normCod2].
     trans.
     eapply convTmConvert; eauto with boundary.
     cbn.
@@ -602,8 +601,8 @@ Lemma SameWhnfConvertDecl2
   `(nftyA : nty Γ A NfA s ⇓)
   `(nftyB : nty Γ B NfA s ⇓)
   `(H : SameWhnf (headTy A') Γ A' B' s)
-  `(decl (Γ ⊢ x ⦂ A # s))
-  : `{decl (Γ ⊢ tConvert s A B x ≡ SameWhnfReducesTo H x ⦂ B # s)}.
+  `(⟦Γ ⊢ x ⦂ A # s⟧)
+  : `{⟦Γ ⊢ tConvert s A B x ≡ SameWhnfReducesTo H x ⦂ B # s⟧}.
 Proof.
   eapply SameWhnfConvertDecl; eauto.
 Qed.
@@ -634,7 +633,7 @@ Qed.
 Theorem convert_off_diagonal :
   forall {Γ s} {A1 B1 l1} (r1 : Γ ⊩⟨ l1 ⟩ A1 ≡ B1 # s),
   forall {A2 B2 l2} (r2 : Γ ⊩⟨ l2 ⟩ A2 ≡ B2 # s),
-  forall (convA : decl (Γ ⊢ A1 ≡ A2 # s))
+  forall (convA : ⟦Γ ⊢ A1 ≡ A2 # s⟧)
     `(normA1 : nty Γ A1 Nf1 s ⇓)
     `(normB1 : nty Γ B1 Nf1 s ⇓)
     `(normA2 : nty Γ A2 Nf2 s ⇓)
@@ -723,25 +722,25 @@ Theorem convert_Pi {A1 B1 A2 B2 Nf}
   `(normCodA2 : nty (Γ,, DomA1 # sD) CodA2 NfCod s ⇓)
   `(normCodB1 : nty (Γ,, DomA1 # sD) CodB1 NfCod s ⇓)
   `(normCodB2 : nty (Γ,, DomA1 # sD) CodB2 NfCod s ⇓)
-  `(DomRed1 : ∀ Δ (wf : decl (⊢ Δ)) ρ (wfρ : Weakening.wf_wk Δ ρ Γ),
+  `(DomRed1 : ∀ Δ (wf : ⟦⊢ Δ⟧) ρ (wfρ : Weakening.wf_wk Δ ρ Γ),
       Δ ⊩⟨ l1 ⟩ DomA1 ⟨ ρ ⟩ ≡ DomB1 ⟨ ρ ⟩ # sD)
-  `(CodRed1 : ∀ Δ (wf : decl (⊢ Δ)) (ρ : nat -> nat) wfρ (a a' : tm),
+  `(CodRed1 : ∀ Δ (wf : ⟦⊢ Δ⟧) (ρ : nat -> nat) wfρ (a a' : tm),
       Δ ⊩⟨ l1 ⟩ a ≡ a' ⦂ DomA1 ⟨ ρ ⟩ ≡ DomB1 ⟨ ρ ⟩ # sD ⫽ DomRed1 Δ wf ρ wfρ ->
       Δ ⊩⟨ l1 ⟩ CodA1 [a .:s ρ] ≡ CodB1 [a' .:s ρ] # s)
-  `(DomRed2 : ∀ Δ (wf : decl (⊢ Δ)) ρ (wfρ : Weakening.wf_wk Δ ρ Γ),
+  `(DomRed2 : ∀ Δ (wf : ⟦⊢ Δ⟧) ρ (wfρ : Weakening.wf_wk Δ ρ Γ),
       Δ ⊩⟨ l2 ⟩ DomA2 ⟨ ρ ⟩ ≡ DomB2 ⟨ ρ ⟩ # sD)
-  `(CodRed2 : ∀ Δ (wf : decl (⊢ Δ)) (ρ : nat -> nat) wfρ (a a' : tm),
+  `(CodRed2 : ∀ Δ (wf : ⟦⊢ Δ⟧) (ρ : nat -> nat) wfρ (a a' : tm),
       Δ ⊩⟨ l2 ⟩ a ≡ a' ⦂ DomA2 ⟨ ρ ⟩ ≡ DomB2 ⟨ ρ ⟩ # sD ⫽ DomRed2 Δ wf ρ wfρ ->
       Δ ⊩⟨ l2 ⟩ CodA2 [a .:s ρ] ≡ CodB2 [a' .:s ρ] # s)
 
   `(IH_Dom :
-    ∀ (Δ : context) (wf : decl (⊢ Δ)) (ρ : nat -> nat) (wfρ : Weakening.wf_wk Δ ρ Γ),
+    ∀ (Δ : context) (wf : ⟦⊢ Δ⟧) (ρ : nat -> nat) (wfρ : Weakening.wf_wk Δ ρ Γ),
     ∀ t u : tm, convert_type (DomRed1 Δ wf ρ wfρ) (DomRed2 Δ wf ρ wfρ) t u)
   `(IH_Cod :
-    ∀ (Δ : context) (wf : decl (⊢ Δ)) (ρ : nat -> nat) (wfρ : Weakening.wf_wk Δ ρ Γ),
+    ∀ (Δ : context) (wf : ⟦⊢ Δ⟧) (ρ : nat -> nat) (wfρ : Weakening.wf_wk Δ ρ Γ),
     forall (a a' : tm) (raa' : Δ ⊩⟨ l1 ⟩ a ≡ a' ⦂ DomA1 ⟨ ρ ⟩ ≡ DomB1 ⟨ ρ ⟩ # sD ⫽ DomRed1 Δ wf ρ wfρ),
     forall (converta converta' : tm) (convert_raa' : Δ ⊩⟨ l2 ⟩ converta ≡ converta' ⦂ DomA2 ⟨ ρ ⟩ ≡ DomB2 ⟨ ρ ⟩ # sD ⫽ DomRed2 Δ wf ρ wfρ),
-      decl (Δ ⊢ a ≡ converta ⦂ DomA1⟨ρ⟩ # sD) ->
+      ⟦Δ ⊢ a ≡ converta ⦂ DomA1⟨ρ⟩ # sD⟧ ->
     ∀ t u : tm, convert_type (CodRed1 Δ wf ρ wfρ a a' raa') (CodRed2 Δ wf ρ wfρ converta converta' convert_raa') t u)
 
   `(H : Γ ⊩⟨ l1 ⟩ t ≡ u ⦂ A1 ≡ B1 # s ⫽ LR_Pi l1 notSProp redA1 redB1 DomRed1 CodRed1)
@@ -790,11 +789,11 @@ Proof.
 
        assert (Δ ⊢ren ρ ⦂ Γ).
        { eapply Weakening.ren_; tea. }
-       assert (decl (⊢ Δ,, DomA1 ⟨ ρ ⟩ # sD)).
+       assert (⟦⊢ Δ,, DomA1 ⟨ ρ ⟩ # sD⟧).
        { econstructor; tea.
          ren; eauto with boundary.
        }
-       assert (decl (⊢ Δ,, DomB1 ⟨ ρ ⟩ # sD)).
+       assert (⟦⊢ Δ,, DomB1 ⟨ ρ ⟩ # sD⟧).
        { econstructor; tea.
          ren; eauto with boundary.
        }
@@ -1116,7 +1115,7 @@ Proof.
          ren; tea. exact (Deep.toConv normDomA2 _ normDomA1).
          exact (Deep.Correct norma).
        }
-       { assert (decl (⊢ Δ,, DomB1 ⟨ ρ ⟩ # sD)).
+       { assert (⟦⊢ Δ,, DomB1 ⟨ ρ ⟩ # sD⟧).
          { econstructor; eauto with boundary. }
          eapply convTmConv.
          eapply convTmAppCong.
@@ -1320,7 +1319,7 @@ Qed.
 Theorem convert :
   forall {Γ s1} {A1 B1 l1} (r1 : Γ ⊩⟨ l1 ⟩ A1 ≡ B1 # s1),
   forall {s2 A2 B2 l2} (r2 : Γ ⊩⟨ l2 ⟩ A2 ≡ B2 # s2),
-  forall (convA : decl (Γ ⊢ A1 ≡ A2 # s1)),
+  forall (convA : ⟦Γ ⊢ A1 ≡ A2 # s1⟧),
     s1 = s2 -> forall t u, convert_type r1 r2 t u.
 Proof.
   intros Γ s1 A1 C1 l1 r1;

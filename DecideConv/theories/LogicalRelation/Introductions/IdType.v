@@ -113,8 +113,8 @@ Proof.
 
   (* Option 1 : A and B are convertible and cast reduces to convert *)
   - destruct eq. destruct dA as (dA, dA'). destruct dB as (dB, dB').
-    assert (decl (Γ ⊢ A ≡ B # s)) as eAB. { eapply (Deep.toConv dA _ dB). }
-    assert (decl (Γ ⊢ A' ≡ B' # s)) as eAB'. { eapply (Deep.toConv dA' _ dB'). }
+    assert (⟦Γ ⊢ A ≡ B # s⟧) as eAB. { eapply (Deep.toConv dA _ dB). }
+    assert (⟦Γ ⊢ A' ≡ B' # s⟧) as eAB'. { eapply (Deep.toConv dA' _ dB'). }
     assert (Rconv := convertRed RA RB eAB Rx).
     unshelve (eapply (LR_Rredstable RB _ _ _ _ Rconv)).
     + eapply Deep.RedStep > [| apply Deep.RedNoStep].
@@ -147,7 +147,7 @@ Qed.
 Lemma CastReflRed
   `(RA : Γ ⊩⟨ Large ⟩ A ≡ A' # s)
   `(RAB : Γ ⊩⟨ Large ⟩ A ≡ B # s)
-  `(Hp : decl (Γ ⊢ p ⦂ tIdType s A B # sSProp))
+  `(Hp : ⟦Γ ⊢ p ⦂ tIdType s A B # sSProp⟧)
   `(Rx : Γ ⊩⟨ Large ⟩ x ≡ x' ⦂ A ≡ A' # s ⫽ RA)
   : Γ ⊩⟨ Large ⟩ tCast s A B p x ≡ x' ⦂ A ≡ A' # s ⫽ RA.
 Proof.
@@ -190,7 +190,7 @@ Qed.
 Lemma TranspRed
   `(RA : Γ ⊩⟨ Large ⟩ A ≡ A' # s)
   `(Rx : Γ ⊩⟨ Large ⟩ x ≡ x' ⦂ A ≡ A' # s ⫽ RA)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(Δ ⊩⟨ Large ⟩ y ≡ y' ⦂ A⟨ρ⟩ ≡ A'⟨ρ⟩ # s ⫽ fst (weakening RA wf wfρ)),
       Δ ⊩⟨ Large ⟩ P[y .:s ρ] ≡ P'[y' .:s ρ] # sP)
   `(RPx : Γ ⊩⟨ Large ⟩ P[x..] ≡ P'[x'..] # sP)
@@ -233,7 +233,7 @@ Proof.
   (* Option 1 : P[x..] and P[y..] are convertible and cast reduces to convert *)
   - destruct eq.
     assert  ⟦Γ ⊢ P[x..] ≡ P[y..] # sP⟧ as ePxy. { eapply (Deep.toConv (Deep.left _ _ dnPx) _ (Deep.left _ _ dnPy)). }
-    assert (decl (Γ ⊢ P'[x'..] ≡ P'[y'..] # sP)) as ePxy'. { eapply (Deep.toConv (Deep.right _ _ dnPx) _ (Deep.right _ _ dnPy)). }
+    assert (⟦Γ ⊢ P'[x'..] ≡ P'[y'..] # sP⟧) as ePxy'. { eapply (Deep.toConv (Deep.right _ _ dnPx) _ (Deep.right _ _ dnPy)). }
 
   (* destruct dA as (dA, dA'). destruct dB as (dB, dB'). *)
     assert (Hconv := convertRed RPx RPy ePxy Rh).
@@ -268,7 +268,7 @@ Qed.
 Lemma TranspReflRed
   `(RA : Γ ⊩⟨ Large ⟩ A ≡ A' # s)
   `(Rx : Γ ⊩⟨ Large ⟩ x ≡ x' ⦂ A ≡ A' # s ⫽ RA)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
       `(Δ ⊩⟨ Large ⟩ y ≡ y' ⦂ A⟨ρ⟩ ≡ A'⟨ρ⟩ # s ⫽ fst (weakening RA wf wfρ)),
       Δ ⊩⟨ Large ⟩ P[y .:s ρ] ≡ P'[y' .:s ρ] # sP)
   `(RPx : Γ ⊩⟨ Large ⟩ P[x..] ≡ P'[x'..] # sP)

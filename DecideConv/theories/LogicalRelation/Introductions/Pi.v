@@ -6,7 +6,7 @@ Import Props.Introductions.
 
 (* Lemma PiImpredicativeRed
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' # s)
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # s ⫽ (weakening RDom wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] # sP)
   : Γ ⊩⟨ Large ⟩ tPi s Dom Cod ≡ tPi s Dom' Cod' # sP.
@@ -14,7 +14,7 @@ Proof. *)
 
 Lemma PiRed
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' # s)
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # s ⫽ (weakening RDom wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] # sP)
   : Γ ⊩⟨ Large ⟩ tPi s Dom Cod ≡ tPi s Dom' Cod' # sP.
@@ -24,13 +24,13 @@ Proof.
 
   apply convTySym in DomConv as DomConvSym.
 
-  assert (decl (⊢ Γ)) as wf.
+  assert (⟦⊢ Γ⟧) as wf.
   { boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom # s)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # s⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # s)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # s⟧) as extwfsym.
   { eauto with typing boundary. }
 
   assert (RCodNow := RCod (Γ ,, Dom # s) extwf S _ (tRel 0) (tRel 0) ltac2:(apply ReflectVar0; reflexivity)).
@@ -70,13 +70,13 @@ Proof.
 
   apply NTy.Sym, NTy.Correct in DomDnTy as DomConvSym. cbn in DomConvSym.
 
-  assert (decl (⊢ Γ)) as wf.
+  assert (⟦⊢ Γ⟧) as wf.
   { eauto with boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom # s)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # s⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # s)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # s⟧) as extwfsym.
   { eauto with typing boundary. }
 
   eassert _ as CodDnTy.
@@ -154,10 +154,10 @@ Qed.
 
 Lemma LambdaRed
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' # s)
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # s ⫽ (weakening RDom wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] # sP)
-  `(RBody : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RBody : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(r : Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ _ ≡ _ # s ⫽ (weakening RDom wf wfρ).(fst)),
      Δ ⊩⟨ Large ⟩ t⟨up_ren ρ⟩[a ..] ≡ t'⟨up_ren ρ⟩[a' ..] ⦂ _ ≡ _ # sP ⫽ RCod wf wfρ r)
   : Γ ⊩⟨ Large ⟩ tLam t ≡ tLam t' ⦂ _ ≡ _ # sP ⫽ PiRed RDom (@RCod).
@@ -167,13 +167,13 @@ Proof.
 
   apply convTySym in DomConv as DomConvSym.
 
-  assert (decl (⊢ Γ)) as wf.
+  assert (⟦⊢ Γ⟧) as wf.
   { boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom # s)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # s⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # s)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # s⟧) as extwfsym.
   { eauto with typing boundary. }
 
   eassert _ as CodConv.
@@ -252,13 +252,13 @@ Proof.
 
   apply NTy.Sym, NTy.Correct in DomDnTy as DomConvSym. cbn in DomConvSym.
 
-  assert (decl (⊢ Γ)) as wf.
+  assert (⟦⊢ Γ⟧) as wf.
   { eauto with boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom # s)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # s⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # s)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # s⟧) as extwfsym.
   { eauto with typing boundary. }
 
   eassert _ as CodDnTy.
@@ -351,10 +351,10 @@ Qed.
 
 Lemma BetaRed
   `(RDom : Γ ⊩⟨ Large ⟩ Dom ≡ Dom' # s)
-  `(RCod : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RCod : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ⟨ρ⟩ ≡ Dom' ⟨ρ⟩ # s ⫽  (weakening RDom wf wfρ).(fst)),
       Δ ⊩⟨ Large ⟩ Cod⟨up_ren ρ⟩[a ..] ≡ Cod'⟨up_ren ρ⟩[a' ..] # sP)
-  `(RBody : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+  `(RBody : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
     `(r : Δ ⊩⟨ Large ⟩ a ≡ a' ⦂ _ ≡ _ # s ⫽ (weakening RDom wf wfρ).(fst)),
      Δ ⊩⟨ Large ⟩ t⟨up_ren ρ⟩[a ..] ≡ t'⟨up_ren ρ⟩[a' ..] ⦂ _ ≡ _ # sP ⫽ RCod wf wfρ r)
   `(RArg : Γ ⊩⟨ Large ⟩ a ≡ a' ⦂ Dom ≡ Dom' # s ⫽ RDom)
@@ -366,13 +366,13 @@ Proof.
 
   apply convTySym in DomConv as DomConvSym.
 
-  assert (decl (⊢ Γ)) as wf.
+  assert (⟦⊢ Γ⟧) as wf.
   { boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom # s)) as extwf.
+  eassert (⟦⊢ Γ ,, Dom # s⟧) as extwf.
   { eauto with typing boundary. }
 
-  eassert (decl (⊢ Γ ,, Dom' # s)) as extwfsym.
+  eassert (⟦⊢ Γ ,, Dom' # s⟧) as extwfsym.
   { eauto with typing boundary. }
 
   eassert _ as CodConv.

@@ -5,7 +5,7 @@ Import UntypedNotations.
 Import Props.Introductions.
 
 Lemma EmptyRed s
-  `(decl (⊢ Γ))
+  `(⟦⊢ Γ⟧)
   : Γ ⊩⟨ Large ⟩ tEmpty ≡ tEmpty # s.
 Proof.
   eapply LR_Empty; econstructor > [reflexivity | constructor|].
@@ -14,9 +14,9 @@ Qed.
 
 
 Lemma EmptyElimRed s
-  `(wf : decl (⊢ Γ))
+  `(wf : ⟦⊢ Γ⟧)
   `(allowed_elimination elimkind.Explosion s sP)
-  `(RP : forall `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tEmpty ≡ tEmpty # s ⫽ EmptyRed s wf),
+  `(RP : forall `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ) `(Δ ⊩⟨ Large ⟩ n ≡ n' ⦂ tEmpty ≡ tEmpty # s ⫽ EmptyRed s wf),
       Δ ⊩⟨ Large ⟩ P[rscomp (up_ren ρ) n ..] ≡ P'[rscomp (up_ren ρ) n' ..] # sP)
   `(Rn : Γ ⊩⟨ Large ⟩ t ≡ t' ⦂ tEmpty ≡ tEmpty # s ⫽ EmptyRed s wf)
   : ∑ (R : Γ ⊩⟨ Large ⟩ P[t ..] ≡ P'[t' ..] # sP), Γ ⊩⟨ Large ⟩ tEmptyElim s P t ≡ tEmptyElim s P' t' ⦂ P [t ..] ≡ P' [t' ..] # sP ⫽ R.
@@ -28,7 +28,7 @@ Proof.
   assert (UU := LR_easy_invert U). destruct UU as (lred & rred & eq).
   subst U.
 
-  assert (decl (⊢ Γ ,, tEmpty # s)) as extwf.
+  assert (⟦⊢ Γ ,, tEmpty # s⟧) as extwf.
   { apply wfCtxCons. eauto with typing. }
 
   eassert _ as PDnTy.

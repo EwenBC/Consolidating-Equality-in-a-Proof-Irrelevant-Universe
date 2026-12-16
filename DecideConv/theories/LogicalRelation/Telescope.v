@@ -1,8 +1,6 @@
 From MetaMLTT Require Import Prelude Syntax Context Renaming Weakening Paranoiac UnaryNormalization LogicalRelation Irrelevance ReifyReflect LogicalRelation.Weakening.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
-Corollary RenRed `(R : TelRed Γ Γ) `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢ren ρ ⦂ Γ)
+Corollary RenRed `(R : TelRed Γ Γ) `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢ren ρ ⦂ Γ)
   : TelRed_R R wf (rscomp ρ sid) (rscomp ρ sid).
 Proof.
   induction R in Δ, wf, ρ, wfρ |- * using TelRed_rect; subst.
@@ -18,11 +16,11 @@ Proof.
       all: eapply LRToDecl; eassumption.
 Qed.
 
-Corollary WkRed `(R : TelRed Γ Γ) `(wf : decl (⊢ Δ)) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
+Corollary WkRed `(R : TelRed Γ Γ) `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ Γ)
   : TelRed_R R wf (rscomp ρ sid) (rscomp ρ sid).
 Proof. eapply RenRed; tc. Qed.
 
-Corollary IdRed' `(R : TelRed Γ Γ) `(wf : decl (⊢ Γ)) : TelRed_R R wf sid sid.
+Corollary IdRed' `(R : TelRed Γ Γ) `(wf : ⟦⊢ Γ⟧) : TelRed_R R wf sid sid.
 Proof.
   eapply TelRed_R_congr.
   apply RenRed with (ρ := rid) (wfρ := _).
@@ -31,7 +29,7 @@ Qed.
 
 Corollary TelRedToDecl
   `(RΓ : TelRed Γ Γ)
-  : decl (⊢ Γ).
+  : ⟦⊢ Γ⟧.
 Proof.
   remember Γ as Δ in RΓ at 2. revert HeqΔ.
   induction RΓ using TelRed_rect; intros e; ltac1:(noconf e).
@@ -50,7 +48,7 @@ Proof. apply IdRed'. Qed.
 
 Lemma RenTelRed `(R : TelRed Γ Γ')
   :
-  forall `(wf : decl (⊢ Ξ)) `(wfρ : Ξ ⊢wk ρ ⦂ Δ) `(wf' : decl (⊢ Δ)) `(TelRed_R R wf' s1 s2),
+  forall `(wf : ⟦⊢ Ξ⟧) `(wfρ : Ξ ⊢wk ρ ⦂ Δ) `(wf' : ⟦⊢ Δ⟧) `(TelRed_R R wf' s1 s2),
   TelRed_R R wf (srcomp s1 ρ) (srcomp s2 ρ).
 Proof.
   induction R using TelRed_rect; intros.

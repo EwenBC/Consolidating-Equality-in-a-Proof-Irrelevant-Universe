@@ -1,7 +1,5 @@
 From MetaMLTT Require Import Prelude Syntax Renaming Paranoiac UnaryNormalization LogicalRelation Context Irrelevance Symmetry UpToAnnot Transport.
 
-Abbreviation decl D := (Paranoiac.derivation D) (D in scope decl_j_scope).
-
 Import Props.Introductions.
 
 Theorem transitivity `(rAB : Γ ⊩⟨ l ⟩ A ≡ B # s) :
@@ -103,7 +101,7 @@ Proof.
              constructor; eauto using wfTmConv with boundary; fail).
       eapply (WfRedTm.det redr) in redl0 as eq.
       dependent destruction eq.
-      assert (decl (Γ ⊢ Ane0 ≡ Ane # s)).
+      assert (⟦Γ ⊢ Ane0 ≡ Ane # s⟧).
       { apply convTySym. apply convTyEl. boundary. }
       econstructor > [| | eapply WfRedTm.conv; tea|]; tea.
       eapply NeTm.HetTrans > [eassumption|].
@@ -172,7 +170,7 @@ Import UntypedNotations.
 
 Corollary TelRed_transitivity `(R1 : TelRed T1 T2) `(R2 : TelRed T2 T3)
   : ∑ (RT : TelRed T1 T3),
-  forall `(wf : decl (⊢ Δ)) t u v,
+  forall `(wf : ⟦⊢ Δ⟧) t u v,
   TelRed_R R1 wf t u -> TelRed_R R2 wf u v -> TelRed_R RT wf t v.
 Proof.
   induction R1 in T3, R2 |- * using TelRed_rect; dependent destruction R2 using TelRed_rect.
@@ -200,7 +198,7 @@ Proof.
 Qed.
 
 Corollary TelRed_R_reflL `(R : TelRed Γ Δ)
-  `(wf : decl (⊢ Ξ))
+  `(wf : ⟦⊢ Ξ⟧)
   `(rσσ' : TelRed_R R wf σ σ')
   : TelRed_R R wf σ σ.
 Proof.
@@ -210,7 +208,7 @@ Proof.
     eapply TelRed_transitivity > [apply TelRed_symmetry|]; eassumption.
 Qed.
 
-Corollary TelRed_R_symmetry `(R : TelRed Γ Δ) `(wf : decl (⊢ Ξ))
+Corollary TelRed_R_symmetry `(R : TelRed Γ Δ) `(wf : ⟦⊢ Ξ⟧)
   `(rσσ' : TelRed_R R wf σ σ')
   : TelRed_R R wf σ' σ.
 Proof.

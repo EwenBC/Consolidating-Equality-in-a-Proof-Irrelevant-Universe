@@ -7,8 +7,8 @@ Import Props.Introductions.
 Lemma IrrelRed
   `(r : Γ ⊩⟨ l ⟩ A ≡ B # s)
   `(irrelsort : s = sSProp)
-  `(typel : decl (Γ ⊢ t ⦂ A # s))
-  `(typer : decl (Γ ⊢ u ⦂ B # s))
+  `(typel : ⟦Γ ⊢ t ⦂ A # s⟧)
+  `(typer : ⟦Γ ⊢ u ⦂ B # s⟧)
   : Γ ⊩⟨ l ⟩ t ≡ u ⦂ A ≡ B # s ⫽ r.
 Proof.
   induction r in irrelsort, t, typel, u, typer |- * using LR_rect.
