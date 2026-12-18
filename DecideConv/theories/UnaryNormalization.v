@@ -132,7 +132,7 @@ Inductive deep : NKind -> Set :=
     `(Γ ⊢ A ⇓ nfA # s)
     `(Γ ⊢ B ⇓ nfB # s)
     `(nfA = nfB)
-    `(whnf Γ A ⇓)
+    `(Γ ⊢whnf A)
     `(Γ ⊢ B ↝ B'')
     `(Γ ⊢ B ↝* B' # s)
   : `{Γ ⊢ tConvert s A B x ↝ tConvert s A B' x}
@@ -166,8 +166,8 @@ Inductive deep : NKind -> Set :=
 | ConvertRedNe
     `(Γ ⊢ A ⇓ne Ne ⦂ (tU s) # sType)
     `(Γ ⊢ B ⇓ne Ne ⦂ (tU s) # sType)
-    `(whne Γ A ⇓)
-    `(whne Γ B ⇓)
+    `(Γ ⊢whne A)
+    `(Γ ⊢whne B)
   : `{Γ ⊢ tConvert s A B x ↝ x}
 
 (* Would work but issues with deriving the strong induction principle automatically *)
@@ -186,13 +186,13 @@ Inductive deep : NKind -> Set :=
 
 | RedTy
   `(Γ ⊢ A ↝* A')
-  `(whnf Γ A' ⇓)
+  `(Γ ⊢whnf A')
   `(⟦Γ ⊢ A ≡ A' # s⟧)
   : Γ ⊢ A ↝* A' # s
 
 | RedTm
   `(Γ ⊢ t ↝* u)
-  `(whnf Γ u ⇓)
+  `(Γ ⊢whnf u)
   `(⟦Γ ⊢ t ≡ u ⦂ A # s⟧)
   : Γ ⊢ t ↝* u ⦂ A # s
 
@@ -354,32 +354,32 @@ Inductive deep : NKind -> Set :=
     `(⟦Γ ⊢ R ≡ B # s⟧)
   : `{Γ ⊢ (tConvert s A B x) ⇓ne (tConvert s NfA NfB nfx) ⦂ R # s}
 
-| WhPi : `{whnf Γ (tPi sA A B) ⇓}
-| WhNat : `{whnf Γ tNat ⇓}
-| WhEmpty : `{whnf Γ tEmpty ⇓}
-| WhU : `{whnf Γ (tU s) ⇓}
-| WhIdType : `{whnf Γ (tIdType s A B) ⇓}
-| WhId : `{whnf Γ (tId s A x y) ⇓}
-| WhLam t : `{whnf Γ (tLam t) ⇓}
-| WhZero : `{whnf Γ tZero ⇓}
-| WhSucc t : `{whnf Γ (tSucc t) ⇓}
-| WhNe `(whne Γ n ⇓) : `{whnf Γ n ⇓}
-| WhRel n : `{whne Γ (tRel n) ⇓}
-| WhApp s Dom Cod `(whne Γ n ⇓) a : `{whne Γ (tApp s Dom Cod n a) ⇓}
-| WhNatElim s P hz hs `(whne Γ n ⇓) : `{whne Γ (tNatElim s P hz hs n) ⇓}
-| WhEmptyElim s P `(s <> sSProp -> whne Γ n ⇓) : `{whne Γ (tEmptyElim s P n) ⇓}
+| WhPi : `{Γ ⊢whnf (tPi sA A B)}
+| WhNat : `{Γ ⊢whnf tNat}
+| WhEmpty : `{Γ ⊢whnf tEmpty}
+| WhU : `{Γ ⊢whnf (tU s)}
+| WhIdType : `{Γ ⊢whnf (tIdType s A B)}
+| WhId : `{Γ ⊢whnf (tId s A x y)}
+| WhLam t : `{Γ ⊢whnf (tLam t)}
+| WhZero : `{Γ ⊢whnf tZero}
+| WhSucc t : `{Γ ⊢whnf (tSucc t)}
+| WhNe `(Γ ⊢whne n) : `{Γ ⊢whnf n}
+| WhRel n : `{Γ ⊢whne (tRel n)}
+| WhApp s Dom Cod `(Γ ⊢whne n) a : `{Γ ⊢whne (tApp s Dom Cod n a)}
+| WhNatElim s P hz hs `(Γ ⊢whne n) : `{Γ ⊢whne (tNatElim s P hz hs n)}
+| WhEmptyElim s P `(s <> sSProp -> Γ ⊢whne n) : `{Γ ⊢whne (tEmptyElim s P n)}
 | WhCast
     `(Γ ⊢ A ⇓ nfA # s)
     `(Γ ⊢ B ⇓ nfB # s)
-  : nfA <> nfB -> `{whne Γ (tCast s A B p x) ⇓}
+  : nfA <> nfB -> `{Γ ⊢whne (tCast s A B p x)}
 | WhTransp
     `(Γ ⊢ P[x..] ⇓ nfPx # sP)
     `(Γ ⊢ P[y..] ⇓ nfPy # sP)
-  : nfPx <> nfPy -> `{whne Γ (tTransp s A x sP P h y p) ⇓}
+  : nfPx <> nfPy -> `{Γ ⊢whne (tTransp s A x sP P h y p)}
 | WhConvert
     `(Γ ⊢ A ⇓ nfA # s)
     `(Γ ⊢ B ⇓ nfB # s)
-  : nfA <> nfB -> `{whne Γ (tConvert s A B x) ⇓}
+  : nfA <> nfB -> `{Γ ⊢whne (tConvert s A B x)}
 
 where "t ⇓" := (deep t)
 and   "Γ ⊢ t ↝ u" := (deep (redos Γ t u))
@@ -390,7 +390,9 @@ and   "Γ ⊢ A ⇓ Nf # s" := (deep (nty Γ A Nf s))
 and   "Γ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s" := (deep (ntm Γ t nf A Nf s))
 and   "Γ ⊢wh A ⇓ Nf # s" := (deep (nfty Γ A Nf s))
 and   "Γ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s" := (deep (nftm Γ t nf A Nf s))
-and   "Γ ⊢ t ⇓ne n ⦂ A # s" := (deep (ne Γ t n A s)).
+and   "Γ ⊢ t ⇓ne n ⦂ A # s" := (deep (ne Γ t n A s))
+and   "Γ ⊢whnf t" := (deep (whnf Γ t))
+and   "Γ ⊢whne t" := (deep (whne Γ t)).
 
 Derive Signature for deep.
 
@@ -518,8 +520,8 @@ Lemma Wk `(H : j⇓) `(wf : ⟦⊢ Δ⟧) `(wfρ : Δ ⊢wk ρ ⦂ ctx_of_deep j
 | nfty Γ A Nf s => Δ ⊢wh A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
 | nftm Γ t nf A Nf s => Δ ⊢wh t⟨ρ⟩ ⇓ nf⟨ρ⟩ ⦂ A⟨ρ⟩ ⇓ Nf⟨ρ⟩ # s
 | ne Γ t n A s => Δ ⊢ t⟨ρ⟩ ⇓ne n⟨ρ⟩ ⦂ A⟨ρ⟩ # s
-| whnf Γ t => whnf Δ t⟨ρ⟩ ⇓
-| whne Γ t => whne Δ t⟨ρ⟩ ⇓
+| whnf Γ t => Δ ⊢whnf t⟨ρ⟩
+| whne Γ t => Δ ⊢whne t⟨ρ⟩
 end.
 Proof.
   induction H in Δ, wf, ρ, wfρ |- *.
@@ -627,8 +629,8 @@ Lemma ChCtx `(H : j⇓) `(cctx : convctx Δ (ctx_of_deep j)) : match j with
 | nfty Γ A Nf s => Δ ⊢wh A ⇓ Nf # s
 | nftm Γ t nf A Nf s => Δ ⊢wh t ⇓ nf ⦂ A ⇓ Nf # s
 | ne Γ t n A s => Δ ⊢ t ⇓ne n ⦂ A # s
-| whnf Γ t => whnf Δ t ⇓
-| whne Γ t => whne Δ t ⇓
+| whnf Γ t => Δ ⊢whnf t
+| whne Γ t => Δ ⊢whne t
 end.
 Proof.
   induction H in Δ, cctx |- *.
@@ -698,8 +700,8 @@ Proof.
 Qed.
 
 Lemma Whnf `(h : j⇓) : match j with
-| nfty Γ A Nf s => whnf Γ A ⇓
-| ne Γ t n A s => whne Γ t ⇓
+| nfty Γ A Nf s => Γ ⊢whnf A
+| ne Γ t n A s => Γ ⊢whne t
 | _ => unit
 end.
 Proof.
@@ -708,7 +710,7 @@ Proof.
   all: repeat (econstructor; tea).
 Qed.
 
-Lemma reflRty `(⟦Γ ⊢ A # s⟧) `(whnf Γ A ⇓) : Γ ⊢ A ↝* A # s.
+Lemma reflRty `(⟦Γ ⊢ A # s⟧) `(Γ ⊢whnf A) : Γ ⊢ A ↝* A # s.
 Proof.
   econstructor; tea.
   1: constructor.
@@ -738,8 +740,8 @@ Inductive WHKind := WHNf | WHNe.
 Derive NoConfusion for WHKind.
 
 Inductive wh {Γ : context} {t : tm} : WHKind -> Set :=
-| whNf `(whnf Γ t ⇓) : wh WHNf
-| whNe `(whne Γ t ⇓) : wh WHNe.
+| whNf `(Γ ⊢whnf t) : wh WHNf
+| whNe `(Γ ⊢whne t) : wh WHNe.
 Arguments wh : clear implicits.
 Derive Signature for wh.
 
@@ -771,7 +773,7 @@ Proof.
   dependent destruction H0 > [reflexivity| dependent destruction H0].
 Qed.
 
-Lemma neNftyInv `(h : Γ ⊢wh A ⇓ Nf # s) `(wh : whne Γ A ⇓) : Γ ⊢ A ⇓ne Nf ⦂ (tU s) # sType.
+Lemma neNftyInv `(h : Γ ⊢wh A ⇓ Nf # s) `(wh : Γ ⊢whne A) : Γ ⊢ A ⇓ne Nf ⦂ (tU s) # sType.
 Proof.
   dependent destruction h; tea; dependent destruction wh.
 Qed.
@@ -783,7 +785,7 @@ Lemma Det `(h : j⇓) : match j return Set with
     (forall `(Γ ⊢ t ↝ u'), u' = u)
   | redms Γ t u =>
     (* (forall j, wh j Γ t -> t = u) ×  *)
-    forall `(Γ ⊢ t ↝* v) `(whnf Γ v ⇓), Γ ⊢ u ↝* v
+    forall `(Γ ⊢ t ↝* v) `(Γ ⊢whnf v), Γ ⊢ u ↝* v
   | rty Γ A B s => forall `(Γ ⊢ A ↝* B' # s'), B' = B (*/\ s = s'*)
   | rtm Γ t u A s => forall `(Γ ⊢ t ↝* u' ⦂ A' # s'), u' = u
   | nty Γ A Nf s => forall `(Γ ⊢ A ⇓ Nf' # s), Nf = Nf'
@@ -1255,12 +1257,12 @@ Lemma red `(H : Γ ⊢ A ↝* B # s) : Γ ⊢ A ↝* B.
 Proof. dependent destruction H; eassumption. Qed.
 
 
-Lemma Whnf `(H : Γ ⊢ A ↝* B # s) : whnf Γ B ⇓.
+Lemma Whnf `(H : Γ ⊢ A ↝* B # s) : Γ ⊢whnf B.
 Proof.
   now dependent destruction H.
 Qed.
 
-Lemma NoRed `(H : Γ ⊢ A ↝* B # s) `(whnf Γ A ⇓) : A = B.
+Lemma NoRed `(H : Γ ⊢ A ↝* B # s) `(Γ ⊢whnf A) : A = B.
 Proof.
   eapply red, Deep.whNoReds in H; tea; econstructor; eassumption.
 Qed.
@@ -1282,7 +1284,7 @@ Proof.
   eapply (@Deep.ChCtx (rty _ _ _ _)); tea.
 Qed.
 
-Lemma refl `(⟦Γ ⊢ A # s⟧) `(whnf Γ A ⇓) : Γ ⊢ A ↝* A # s.
+Lemma refl `(⟦Γ ⊢ A # s⟧) `(Γ ⊢whnf A) : Γ ⊢ A ↝* A # s.
 Proof. now apply Deep.reflRty. Qed.
 
 End WfRedTy.
@@ -1295,12 +1297,12 @@ Abbreviation WfRedTm Γ t u A s := (Γ ⊢ t ↝* u ⦂ A # s).
 Lemma red `(H : Γ ⊢ t ↝* u ⦂ A # s) : Γ ⊢ t ↝* u.
 Proof. dependent destruction H; eassumption. Qed.
 
-Lemma Whnf `(H : Γ ⊢ t ↝* u ⦂ A # s) : whnf Γ u ⇓.
+Lemma Whnf `(H : Γ ⊢ t ↝* u ⦂ A # s) : Γ ⊢whnf u.
 Proof.
   now dependent destruction H.
 Qed.
 
-Lemma NoRed `(H : Γ ⊢ t ↝* u ⦂ A # s) `(whnf Γ t ⇓) : t = u.
+Lemma NoRed `(H : Γ ⊢ t ↝* u ⦂ A # s) `(Γ ⊢whnf t) : t = u.
 Proof.
   eapply red, Deep.whNoReds in H; tea; econstructor; eassumption.
 Qed.
@@ -1328,7 +1330,7 @@ Proof.
   eapply (@Deep.ChCtx (rtm _ _ _ _ _)); tea.
 Qed.
 
-Lemma refl `(⟦Γ ⊢ t ⦂ A # s⟧) `(whnf Γ t ⇓) : Γ ⊢ t ↝* t ⦂ A # s.
+Lemma refl `(⟦Γ ⊢ t ⦂ A # s⟧) `(Γ ⊢whnf t) : Γ ⊢ t ↝* t ⦂ A # s.
 Proof.
   econstructor; tea.
   1: constructor.
@@ -1346,12 +1348,12 @@ Definition WfRedTyPrc Γ A B (l : level) s :=
 
 Notation "Γ ⊢⟨ l ⟩ A ↝* B # s" := (WfRedTyPrc Γ A B l s).
 
-Lemma Whnf `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) : whnf Γ B ⇓.
+Lemma Whnf `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) : Γ ⊢whnf B.
 Proof.
   destruct l > [eapply WfRedTm.Whnf| eapply WfRedTy.Whnf]; eassumption.
 Qed.
 
-Lemma NoRed `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) `(whnf Γ A ⇓) : A = B.
+Lemma NoRed `(H : Γ ⊢⟨ l ⟩ A ↝* B # s) `(Γ ⊢whnf A) : A = B.
 Proof.
   destruct l > [eapply WfRedTm.NoRed|eapply WfRedTy.NoRed]; tea.
 Qed.
@@ -1411,7 +1413,7 @@ Notation "Γ ⊢ t ⇓[ nf ] u ⦂ A ⇓[ Nf ] B # s" := (Deep.deepBin (ntm Γ t
 
 Module NeTm.
 
-Lemma Whne `(Hne : Γ ⊢ t ~ne[ n ] u ⦂ A # s) : whne Γ t ⇓.
+Lemma Whne `(Hne : Γ ⊢ t ~ne[ n ] u ⦂ A # s) : Γ ⊢whne t.
 Proof. now apply Deep.left, Deep.Whnf in Hne. Qed.
 
 Lemma NoRed `(Hne : Γ ⊢ t ~ne[ n ] u ⦂ A # s) `(Γ ⊢ t ↝ t') : False.
@@ -1479,7 +1481,7 @@ Lemma Correct `(h : Γ ⊢ A ⇓[ Nf ] B # s) : ⟦ Γ ⊢ A ≡ B # s ⟧.
 Proof. destruct h as [hA hB]. eapply Deep.toConv in hA. cbn in hA; eauto. Qed.
 Hint Resolve Correct : boundary.
 
-Lemma Whnf `(h : Γ ⊢wh A ⇓ Nf # s) : whnf Γ A ⇓.
+Lemma Whnf `(h : Γ ⊢wh A ⇓ Nf # s) : Γ ⊢whnf A.
 Proof. now apply Deep.Whnf in h. Qed.
 
 Lemma NoRed `(Hne : Γ ⊢wh A ⇓ Nf # s) `(Γ ⊢ A ↝ B) : False.
@@ -1894,7 +1896,7 @@ Proof.
 Qed.
 
 Lemma redms_antistep
-  `(wh1 : whnf Γ t1 ⇓)
+  `(wh1 : Γ ⊢whnf t1)
   `(red1 : Γ ⊢ t ↝* t1)
   `(red2 : Γ ⊢ t ↝* t2)
   : Γ ⊢ t2 ↝* t1.
@@ -1994,7 +1996,7 @@ Lemma redsConvertCong2
   `(Γ ⊢ A ⇓ nfA # s)
   `(Γ ⊢ B ⇓ nfB # s)
   `(nfA = nfB)
-  `(whnf Γ A ⇓)
+  `(Γ ⊢whnf A)
   `(HB : Γ ⊢ B ↝* B' # s):
   `{Γ ⊢ tConvert s A B x ↝* tConvert s A B' x}.
 Proof.

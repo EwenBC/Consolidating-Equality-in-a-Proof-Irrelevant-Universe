@@ -92,8 +92,8 @@ Qed.
 (* ** Characterization of conversion between neutrals *)
 
 Lemma DeclTyToNe `(H : ⟦Γ ⊢ A ≡ B # s⟧)
-  `(whA : whne Γ A ⇓)
-  `(whB : whnf Γ B ⇓)
+  `(whA : Γ ⊢whne A)
+  `(whB : Γ ⊢whnf B)
   : ∑ neu, Γ ⊢ A ~ne[ neu ] B ⦂ tU s # sType.
 Proof.
   apply DeclToDn in H. cbn in H.
@@ -112,10 +112,10 @@ Qed.
 Lemma DeclTmToNe
   `(H : ⟦Γ ⊢ t ≡ u ⦂ A # s⟧)
   `(notSProp : s = sSProp -> False)
-  `(Anored : whnf Γ A ⇓)
+  `(Anored : Γ ⊢whnf A)
   `(Apos : posTyb A)
-  (ne1 : whne Γ t ⇓)
-  (unored : whnf Γ u ⇓)
+  (ne1 : Γ ⊢whne t)
+  (unored : Γ ⊢whnf u)
   : ∑ neu, Γ ⊢ t ~ne[ neu ] u ⦂ A # s.
 Proof.
   assert (tnored := Deep.WhNe ne1).
@@ -170,7 +170,7 @@ Inductive conv_inv_data Γ : sort -> tm -> tm -> Set :=
   `(areNe : Γ ⊢ A ~ne[ neu ] B ⦂ tU s # sType)
   : conv_inv_data Γ s A B.
 
-Lemma conv_inv `(H : ⟦Γ ⊢ A ≡ B # s⟧) `(Anored : whnf Γ A ⇓) (Bnored : whnf Γ B ⇓)
+Lemma conv_inv `(H : ⟦Γ ⊢ A ≡ B # s⟧) `(Anored : Γ ⊢whnf A) (Bnored : Γ ⊢whnf B)
   : conv_inv_data Γ s A B.
 Proof.
   apply DeclToDn in H. cbn in H.
@@ -486,7 +486,7 @@ Print Assumptions conv_dec_tm.
 
 (* Absence of transient neutrals *)
 
-Lemma noWhneConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : whne Γ (tConvert s A B t) ⇓) : False.
+Lemma noWhneConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : Γ ⊢whne (tConvert s A B t)) : False.
 Proof.
   apply convert_inversion in wty; destruct wty as ([? [dnA dnB] ]%DeclToDn & ? & ? & ?); subst.
   dependent destruction H.
@@ -500,7 +500,7 @@ Proof.
   apply Deep.Whnf in H; eauto using noWhneConvert.
 Qed.
 
-Lemma noWhnfConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : whnf Γ (tConvert s A B t) ⇓) : False.
+Lemma noWhnfConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : Γ ⊢whnf (tConvert s A B t)) : False.
 Proof.
   dependent destruction H; eauto using noWhneConvert.
 Qed.
