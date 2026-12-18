@@ -450,7 +450,7 @@ Proof.
 Qed.
 
 Lemma headTyNe
-  `(ne Γ A Ane (tU s) sType ⇓)
+  `(Γ ⊢ A ⇓ne Ane ⦂ (tU s) # sType)
   : headTy A = WhnfNe.
 Proof.
   dependent induction H;

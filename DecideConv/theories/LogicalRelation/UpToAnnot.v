@@ -130,8 +130,8 @@ Qed.
 
 Lemma NeTmUpToAnnot0
   `(H1 : Γ ⊢ t ~annot t' # s)
-  `(n : ne Γ t neu R s ⇓)
-  : ne Γ t' neu R s ⇓.
+  `(n : Γ ⊢ t ⇓ne neu ⦂ R # s)
+  : Γ ⊢ t' ⇓ne neu ⦂ R # s.
 Proof.
   induction H1 in R, n, neu |- * > [assumption|].
   dependent destruction n; assert (hDom := NTm.Boundary H0).

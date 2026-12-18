@@ -44,7 +44,7 @@ Qed.
 (* ** Coherence *)
 (* Does not hold as-is, need to assume injectivity of equality wrt type formers
   Could be done as in the paper, adding a signature of propositional axioms *)
-(* Lemma noNeClosedCtx0 `(n : ne ε t neu A s ⇓) : False.
+(* Lemma noNeClosedCtx0 `(n : ε ⊢ t ⇓ne neu ⦂ A # s) : False.
 Proof.
   dependent induction n; try assumption.
   dependent destruction H.
@@ -495,7 +495,7 @@ Proof.
   subst; eauto.
 Qed.
 
-Lemma noNeConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : ne Γ (tConvert s A B t) neu D s'' ⇓) : False.
+Lemma noNeConvert `(wty : ⟦Γ ⊢ tConvert s A B t ⦂ C # s'⟧) `(H : Γ ⊢ (tConvert s A B t) ⇓ne neu ⦂ D # s'') : False.
 Proof.
   apply Deep.Whnf in H; eauto using noWhneConvert.
 Qed.

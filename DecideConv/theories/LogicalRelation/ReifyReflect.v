@@ -105,7 +105,7 @@ Proof.
   destruct N; split; eapply DnTmTyAntiStable0; tea.
 Qed.
 
-(* Lemma NeTmToDnTm0 `(isNe : ne Γ a neu A s ⇓) `(posTyb A)
+(* Lemma NeTmToDnTm0 `(isNe : Γ ⊢ a ⇓ne neu ⦂ A # s) `(posTyb A)
   `(nfty Γ A Nf s ⇓) : ∑ neu', ntm Γ a neu' A Nf s ⇓.
 Proof.
   destruct (decideSProp s) as [sSProp|notSProp].

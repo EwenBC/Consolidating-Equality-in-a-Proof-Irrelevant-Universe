@@ -198,14 +198,14 @@ Inductive deep : NKind -> Set :=
 
 | NormType
   `(Γ ⊢ A ↝* A' # s)
-  `((Γ ⊢wh A' ⇓ Nf # s))
+  `(Γ ⊢wh A' ⇓ Nf # s)
   : Γ ⊢ A ⇓ Nf # s
 | NormTm
   `(Γ ⊢ A ↝* A' # s)
   `(Γ ⊢ t ↝* t' ⦂ A' # s)
-  `((nftm Γ t' nf A' Nf s)⇓)
+  `(Γ ⊢wh t' ⇓ nf ⦂ A' ⇓ Nf # s)
   `(s = sSProp -> False)
-  : (ntm Γ t nf A Nf s)⇓
+  : Γ ⊢ t ⇓ nf ⦂ A ⇓ Nf # s
 
 | IrrelTm
   `(Γ ⊢ A ⇓ Nf # sSProp)
@@ -309,8 +309,7 @@ Inductive deep : NKind -> Set :=
   (* `(Γ ⊢ P[tZero..] ⇓ NfPz # sP)
   `(nty (Γ ,, tNat # s) P[tSucc (tRel 0) .:s ↑] NfPs sP ⇓) *)
   `(Γ ⊢ hz ⇓ nfhz ⦂ P[tZero ..] ⇓ NfPz # sP)
-  `(ntm (Γ ,, tNat # s ,, P # sP) hs nfhs
-     P[ tSucc (tRel 1) .:s ↑ >>r ↑] NfPs sP ⇓)
+  `((Γ ,, tNat # s ,, P # sP) ⊢ hs ⇓ nfhs ⦂ (P[ tSucc (tRel 1) .:s ↑ >>r ↑]) ⇓ NfPs # sP)
   `(⟦Γ ⊢ R ≡ P[n ..] # sP⟧)
   : Γ ⊢ (tNatElim s P hz hs n) ⇓ne (natElimNf s NfP NfPz NfPs nfhz nfhs nen) ⦂ R # sP
 
@@ -342,7 +341,7 @@ Inductive deep : NKind -> Set :=
   `(Γ ⊢ P[y..] ⇓ NfPy # sP)
   `(NfPx <> NfPy)
   `(⟦Γ ⊢ R ≡ P[y..] # sP⟧)
-  : `{ne Γ (tTransp s A x sP P h y p)  (transpNf s NfA nfx sP NfP NfPx nfh nfy NfPy nfp) R sP ⇓}
+  : `{Γ ⊢ (tTransp s A x sP P h y p) ⇓ne (transpNf s NfA nfx sP NfP NfPx nfh nfy NfPy nfp) ⦂ R # sP}
 
 
 | ConvertNe
@@ -396,7 +395,7 @@ and   "Γ ⊢whne t" := (deep (whne Γ t)).
 
 Derive Signature for deep.
 
-Record deepBin (j j' : NKind) := { left : j ⇓ ; right : j' ⇓ }.
+Record deepBin (j j' : NKind) := { left : deep j; right : deep j'}.
 
 Elpi deepind deep.
 Derive Signature for deepP.
